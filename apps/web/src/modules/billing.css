@@ -1,0 +1,20 @@
+.billing-summary {
+  display: grid;
+  gap: .85rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+.billing-summary dt { color: var(--ink-muted); font-size: .82rem; }
+.billing-summary dd { font-weight: 650; margin: .2rem 0 0; overflow-wrap: anywhere; }
+.billing-credit-list { display: grid; gap: .6rem; }
+.billing-credit-list li { padding: .65rem .8rem; border: 1px solid var(--border); border-radius: 7px; }
+.billing-credit-list li > * + * { margin-top: .35rem; }
+.billing-capitalize { text-transform: capitalize; }
+
+@media print {
+  body:has(.billing-printable) .sidebar,
+  body:has(.billing-printable) .topbar,
+  body:has(.billing-printable) .billing-navigation,
+  body:has(.billing-printable) .skip-link { display: none; }
+  body:has(.billing-printable) .workspace { grid-template-columns: minmax(0, 1fr); }
+  .billing-printable { box-shadow: none; border: none; }
+}

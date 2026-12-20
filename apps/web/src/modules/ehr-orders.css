@@ -1,0 +1,17 @@
+.ehr-catalogue-list { display: grid; gap: .4rem; }
+.ehr-catalogue-list li, .ehr-selected-order {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem;
+  padding: .65rem .75rem; border: 1px solid var(--border); border-radius: 7px;
+}
+.ehr-catalogue-list small, .ehr-selected-order small, .ehr-prescription-summary small { display: block; color: var(--ink-muted); }
+.ehr-selected-order, .ehr-allergy-review { background: var(--color-mist); }
+.ehr-order-form { width: min(100%, 44rem); }
+.ehr-order-fields, .ehr-allergy-review { display: grid; gap: .75rem; min-width: 0; }
+.ehr-prescription-fields { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.ehr-allergy-review { border-radius: 7px; padding: .75rem; }
+.ehr-allergy-review ul { list-style: disc; padding-inline-start: 1.25rem; }
+.ehr-prescription-summary { display: flex; align-items: flex-start; gap: .32rem; margin-top: .33rem; color: var(--ink-muted); font-size: .78rem; }
+.ehr-prescription-summary svg { flex: none; margin-top: .15rem; }
+.ehr-imaging-report { display: grid; gap: .55rem; padding: .9rem; border: 1px solid var(--border); border-radius: 7px; }
+.ehr-imaging-report h4 { font-weight: 700; }
+.ehr-report-text { white-space: pre-wrap; overflow-wrap: anywhere; }

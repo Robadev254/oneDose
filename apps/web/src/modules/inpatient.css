@@ -1,0 +1,24 @@
+.inpatient-stack, .inpatient-form fieldset { display: grid; gap: .9rem; min-width: 0; }
+.inpatient-grid, .inpatient-beds, .inpatient-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .9rem;
+}
+.inpatient-filters { align-items: end; }
+.inpatient-filters.identity-form { width: 100%; }
+.inpatient-filter { display: grid; width: min(100%, 19rem); gap: .3rem; font-weight: 600; }
+.inpatient-filter select { padding: .55rem; border: 1px solid #93a7af; border-radius: 6px; background: white; font: inherit; }
+.inpatient-facts { margin: 0; }
+.inpatient-facts dt { font-weight: 650; }
+.inpatient-facts dd { margin: .3rem 0 0; overflow-wrap: anywhere; }
+.inpatient-actions { display: flex; align-items: flex-start; flex-wrap: wrap; gap: .6rem; }
+.inpatient-form { flex: 1 1 min(100%, 26rem); min-width: 0; }
+.inpatient-form fieldset, .inpatient-record { margin: 0; border: 1px solid var(--border); border-radius: .7rem; padding: .85rem; }
+.inpatient-form legend { font-weight: 650; }
+.inpatient-record { display: grid; align-content: start; justify-items: start; gap: .55rem; min-width: 0; overflow-wrap: anywhere; }
+.inpatient-record > .panel-header { width: 100%; }
+.inpatient-record p { margin: 0; }
+.inpatient-beds .inpatient-form { width: 100%; }
+.inpatient-narrative { white-space: pre-wrap; overflow-wrap: anywhere; }
+.inpatient-visit-list { display: grid; gap: .6rem; list-style: none; margin: 0; padding: 0; }
+.inpatient-visit-list li { display: grid; gap: .25rem; padding: .5rem 0; border-bottom: 1px solid var(--border); }

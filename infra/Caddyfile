@@ -1,0 +1,23 @@
+{$ONEDOSE_HOST} {
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), geolocation=(), microphone=()"
+	}
+
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy 127.0.0.1:{$ONEDOSE_API_PORT:3000}
+	}
+
+	handle {
+		root * {$ONEDOSE_WEB_ROOT}
+		header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

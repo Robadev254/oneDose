@@ -1,0 +1,37 @@
+.pharmacy-muted { color: var(--ink-muted); }
+.pharmacy-filters {
+  display: grid;
+  grid-template-columns: minmax(min(100%, 14rem), 1fr) minmax(min(100%, 9rem), auto) auto;
+  align-items: end;
+  width: min(100%, 43rem);
+}
+.pharmacy-filters .primary-link { justify-self: stretch; justify-content: center; }
+.pharmacy-review-link { display: inline-flex; align-items: center; gap: .2rem; }
+.pharmacy-review-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.pharmacy-detail-stack { display: grid; align-content: start; gap: 1rem; min-width: 0; }
+.pharmacy-identifiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .65rem; }
+.pharmacy-identifiers dt { font-size: .78rem; color: var(--ink-muted); }
+.pharmacy-identifiers dd { margin: .18rem 0 0; overflow-wrap: anywhere; font-weight: 600; }
+.pharmacy-allergies {
+  display: flex; align-items: start; gap: .55rem; padding: .75rem; border-radius: 8px;
+  background: var(--color-mist); color: var(--color-navy);
+}
+.pharmacy-allergies.has-allergies { background: #fbede0; color: #76380b; }
+.pharmacy-allergies svg { flex: none; }
+.pharmacy-allergies ul { list-style: disc; padding-inline-start: 1.1rem; margin-top: .2rem; }
+.pharmacy-form-grid { display: grid; gap: .6rem; min-width: 0; }
+.pharmacy-form-grid legend { font-weight: 700; margin-bottom: .45rem; }
+.pharmacy-history, .pharmacy-products { display: grid; gap: .45rem; }
+.pharmacy-history li, .pharmacy-products li, .pharmacy-product-choice {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .75rem;
+  border: 1px solid var(--border); border-radius: 7px; padding: .65rem .75rem;
+}
+.pharmacy-history li { align-items: start; }
+.pharmacy-history small, .pharmacy-products small, .pharmacy-product-choice small { display: block; color: var(--ink-muted); }
+.pharmacy-history p { width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pharmacy-product-choice { background: var(--color-mist); }
+@media (max-width: 775px) {
+  .pharmacy-review-layout { grid-template-columns: minmax(0, 1fr); }
+  .pharmacy-filters { grid-template-columns: minmax(0, 1fr); }
+  .pharmacy-filters .primary-link { justify-self: start; }
+}

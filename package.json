@@ -1,0 +1,34 @@
+{
+  "name": "onedose",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.15 <25",
+    "pnpm": "11.25.0"
+  },
+  "scripts": {
+    "setup:env": "node infra/scripts/init-env.mjs",
+    "setup:registration-key": "node infra/scripts/init-registration-key.mjs",
+    "security:check": "node infra/scripts/check-security.mjs",
+    "dev": "pnpm --filter @onedose/shared build && pnpm --parallel --stream --filter @onedose/shared --filter @onedose/api --filter @onedose/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm --filter @onedose/shared build && pnpm -r typecheck",
+    "db:migrate": "pnpm --filter @onedose/api db:migrate",
+    "db:seed": "pnpm --filter @onedose/api db:seed",
+    "db:seed:workflows": "pnpm --filter @onedose/api db:seed:workflows",
+    "db:admin": "pnpm --filter @onedose/api db:admin",
+    "db:admin-email": "pnpm --filter @onedose/api db:admin-email",
+    "test:identity": "pnpm --filter @onedose/shared build && pnpm --filter @onedose/api build && bash apps/api/test/run-identity.sh",
+    "test:registration": "pnpm --filter @onedose/shared build && pnpm --filter @onedose/api build && bash apps/api/test/run-registration.sh",
+    "test:scheduling": "pnpm --filter @onedose/shared build && pnpm --filter @onedose/api build && bash apps/api/test/run-http-suite.sh scheduling",
+    "test:ehr": "pnpm --filter @onedose/shared build && pnpm --filter @onedose/api build && bash apps/api/test/run-http-suite.sh ehr",
+    "test:pharmacy": "pnpm --filter @onedose/shared build && pnpm --filter @onedose/api build && bash apps/api/test/run-http-suite.sh pharmacy",
+    "test:billing": "pnpm --filter @onedose/shared build && pnpm --filter @onedose/api build && bash apps/api/test/run-http-suite.sh billing",
+    "test:security": "pnpm --filter @onedose/shared build && pnpm --filter @onedose/api build && bash apps/api/test/run-http-suite.sh security",
+    "test:diagnostics": "pnpm --filter @onedose/shared build && pnpm --filter @onedose/api build && bash apps/api/test/run-http-suite.sh diagnostics",
+    "test:tech-services": "pnpm --filter @onedose/shared build && pnpm --filter @onedose/api build && bash apps/api/test/run-http-suite.sh tech",
+    "test:inpatient": "pnpm --filter @onedose/shared build && pnpm --filter @onedose/api build && bash apps/api/test/run-http-suite.sh inpatient",
+    "test:inventory": "pnpm --filter @onedose/shared build && pnpm --filter @onedose/api build && bash apps/api/test/run-http-suite.sh inventory"
+  }
+}

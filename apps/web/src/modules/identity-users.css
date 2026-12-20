@@ -1,0 +1,37 @@
+.account-delete-action {
+  color: #812a22;
+}
+
+.account-delete-action:hover {
+  border-color: #bc584d;
+  background: #fce9e6;
+}
+
+.account-delete-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 2rem), 32rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  overflow: auto;
+}
+
+.account-delete-dialog:not([open]) {
+  display: none;
+}
+
+.account-delete-dialog::backdrop {
+  background: #0a254080;
+}
+
+.account-delete-dialog h2 {
+  overflow-wrap: anywhere;
+}
+
+.account-delete-confirm {
+  background: #9f3027;
+}
+
+.account-delete-confirm:hover {
+  background: #812a22;
+}

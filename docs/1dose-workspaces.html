@@ -1,0 +1,2291 @@
+<div id="dose-design">
+  <div class="atlas-controls" aria-label="Design preview controls">
+    <div class="atlas-label">
+      <strong>1Dose screen atlas</strong>
+      <span>Fictional patient data</span>
+    </div>
+    <label for="dose-role">Workspace<select id="dose-role"></select></label>
+    <label for="dose-screen">Screen<select id="dose-screen"></select></label>
+    <label for="dose-flow">Walkthrough<select id="dose-flow"></select></label>
+  </div>
+  <div class="atlas-flow" id="dose-flow-steps" hidden></div>
+  <div class="visually-hidden" id="dose-announcement" role="status" aria-live="polite"></div>
+  <div id="dose-notice" class="atlas-notice" role="status" hidden></div>
+  <div id="dose-window"></div>
+</div>
+<style>
+  #dose-design {
+    color-scheme: light dark;
+    --ink: light-dark(#152b33, #e3eee9);
+    --subtle: light-dark(#4e6570, #a5bcb9);
+    --panel: light-dark(#fff, #17292d);
+    --canvas: light-dark(#f4f7f7, #102124);
+    --line: light-dark(#dce5e6, #31484a);
+    --control-line: light-dark(#7b9095, #779393);
+    --nav: light-dark(#153237, #0d1c20);
+    --nav-text: #deeae7;
+    --nav-muted: #a9c1be;
+    --nav-active: #2a5053;
+    --action: light-dark(#00695d, #8fe2ce);
+    --action-text: light-dark(#fff, #072d25);
+    --mint: light-dark(#e6f4ee, #203e35);
+    --mint-ink: light-dark(#185b4b, #aedccc);
+    --blue: light-dark(#eaf1f8, #24394a);
+    --blue-ink: light-dark(#305779, #bfdafa);
+    --amber: light-dark(#fff0d6, #45371e);
+    --amber-ink: light-dark(#714309, #f7d999);
+    --red: light-dark(#fce8e9, #47292d);
+    --red-ink: light-dark(#962939, #ffbec2);
+    --violet: light-dark(#eeedf9, #352f48);
+    --violet-ink: light-dark(#544284, #d7c7fb);
+    --space: 17px;
+    --cell-pad: 12px;
+    --portal-width: 420px;
+    width: 100%;
+    min-width: 0;
+    color: var(--ink);
+    font: 14px/1.48 Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    text-align: left;
+  }
+  #dose-design *, #dose-design *::before, #dose-design *::after { box-sizing: border-box; }
+  #dose-design [hidden] { display: none !important; }
+  #dose-design h1, #dose-design h2, #dose-design h3, #dose-design p, #dose-design dl { margin: 0; }
+  #dose-design h1 { font-size: clamp(24px, 4vw, 33px); line-height: 1.15; letter-spacing: -.035em; font-weight: 720; overflow-wrap: anywhere; }
+  #dose-design h2 { font-size: 16px; line-height: 1.35; letter-spacing: -.013em; font-weight: 700; }
+  #dose-design h3 { font-size: 14px; font-weight: 700; }
+  #dose-design small, #dose-design .secondary { color: var(--subtle); font-size: 12px; }
+  #dose-design small { display: block; }
+  #dose-design .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  #dose-design .atlas-controls { display: grid; grid-template-columns: auto minmax(120px, .85fr) minmax(160px, 1.4fr) minmax(135px, 1fr); align-items: end; gap: 12px; padding: 0 0 12px; }
+  #dose-design .atlas-label { align-self: center; padding-right: 8px; }
+  #dose-design .atlas-label strong { display: block; font-size: 15px; letter-spacing: -.02em; }
+  #dose-design .atlas-label span { display: block; color: var(--subtle); font-size: 12px; }
+  #dose-design label { display: block; min-width: 0; color: var(--ink); font-size: 12px; font-weight: 620; }
+  #dose-design input, #dose-design select, #dose-design textarea, #dose-design button { font: inherit; }
+  #dose-design input:not([type="checkbox"]), #dose-design select, #dose-design textarea {
+    display: block; width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--control-line); border-radius: 7px;
+    background: var(--panel); color: var(--ink); min-height: 37px; font-size: 14px; font-weight: 450;
+  }
+  #dose-design select { text-overflow: ellipsis; }
+  #dose-design label > select, #dose-design label > input, #dose-design label > textarea { margin-top: 4px; }
+  #dose-design input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--action); flex: none; margin: 0; }
+  #dose-design textarea { min-height: 84px; resize: vertical; }
+  #dose-design .atlas-flow { display: flex; gap: 7px; align-items: center; margin: 0 0 12px; }
+  #dose-design .atlas-flow label { flex: 1; }
+  #dose-design .atlas-flow select { margin: 0; }
+  #dose-design .atlas-notice { background: var(--mint); color: var(--mint-ink); padding: 9px 12px; margin-bottom: 10px; border-radius: 7px; }
+  #dose-design button { cursor: var(--interactive-cursor, pointer); }
+  #dose-design button:disabled { cursor: default; opacity: .65; }
+  #dose-design .action, #dose-design .link, #dose-design .top-link, #dose-design .nav-item, #dose-design .tab-link {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-align: left; text-decoration: none;
+    border: 1px solid transparent; border-radius: 7px; font-size: 13px; font-weight: 650; line-height: 1.28;
+  }
+  #dose-design .action { padding: 9px 12px; min-height: 36px; color: var(--ink); background: var(--panel); border-color: var(--line); }
+  #dose-design .action.main { background: var(--action); color: var(--action-text); border-color: var(--action); }
+  #dose-design .action:hover:not(:disabled), #dose-design .tab-link:hover { filter: brightness(.96); }
+  #dose-design .link { padding: 1px 0; border: 0; background: none; color: var(--action); text-align: left; }
+  #dose-design .link:hover, #dose-design .top-link:hover { text-decoration: underline; }
+  #dose-design .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  #dose-design .actions .action { max-width: 100%; }
+  #dose-design .clinic { overflow: hidden; background: var(--canvas); border: 1px solid var(--line); border-radius: 13px; }
+  #dose-design .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 16px;
+    min-height: 55px; background: var(--panel); border-bottom: 1px solid var(--line);
+  }
+  #dose-design .wordmark { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 19px; font-weight: 800; letter-spacing: -.05em; }
+  #dose-design .wordmark .plus { position: relative; width: 27px; height: 27px; border-radius: 8px; background: var(--action); }
+  #dose-design .plus::before, #dose-design .plus::after { content: ""; position: absolute; background: var(--action-text); border-radius: 1px; inset: 7px 12px; }
+  #dose-design .plus::after { rotate: 90deg; }
+  #dose-design .site { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; color: var(--subtle); font-size: 12px; }
+  #dose-design .site::before { width: 7px; height: 7px; content: ""; background: var(--action); border-radius: 50%; }
+  #dose-design .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  #dose-design .top-link { padding: 6px; color: var(--subtle); background: none; }
+  #dose-design .avatar { display: inline-grid; place-items: center; width: 29px; height: 29px; flex: 0 0 29px; border-radius: 50%; background: var(--mint); color: var(--mint-ink); font-size: 11px; font-weight: 770; }
+  #dose-design .workspace-grid { display: grid; grid-template-columns: minmax(145px, 174px) minmax(0, 1fr); }
+  #dose-design .sidebar { background: var(--nav); color: var(--nav-text); padding: 15px 10px; min-width: 0; }
+  #dose-design .sidebar-title { padding: 5px 10px 15px; font-size: 12px; }
+  #dose-design .sidebar-title small { color: var(--nav-muted); margin-top: 2px; }
+  #dose-design .side-group { display: grid; gap: 3px; }
+  #dose-design .side-group + .side-group { margin-top: 24px; }
+  #dose-design .side-heading { padding: 0 10px 3px; font-size: 11px; font-weight: 670; color: var(--nav-muted); text-transform: uppercase; letter-spacing: .06em; }
+  #dose-design .nav-item { width: 100%; min-height: 35px; padding: 7px 9px; justify-content: flex-start; color: var(--nav-text); background: transparent; }
+  #dose-design .nav-item:hover, #dose-design .nav-item[aria-current="page"] { background: var(--nav-active); }
+  #dose-design .nav-item[aria-current="page"] { box-shadow: inset 3px 0 #a9e0d1; }
+  #dose-design .nav-item svg, #dose-design .nav-item i { width: 16px; height: 16px; flex: none; }
+  #dose-design .main-view { min-width: 0; padding: var(--space); display: grid; align-content: start; gap: var(--space); }
+  #dose-design .page-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  #dose-design .page-head > div:first-child { min-width: 0; flex: 1 1 245px; }
+  #dose-design .page-head p { margin-top: 5px; color: var(--subtle); font-size: 13px; }
+  #dose-design .crumb { color: var(--subtle); font-size: 11px; font-weight: 680; text-transform: uppercase; letter-spacing: .075em; margin-bottom: 5px; }
+  #dose-design .identity { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 11px 13px; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; }
+  #dose-design .identity .person { display: flex; align-items: center; gap: 9px; }
+  #dose-design .identity .person strong { font-size: 15px; }
+  #dose-design .identity .person small { color: var(--subtle); }
+  #dose-design .identity .badges { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+  #dose-design .badge { display: inline-flex; align-items: center; width: fit-content; max-width: 100%; min-height: 22px; padding: 2px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 670; background: var(--canvas); color: var(--subtle); overflow-wrap: anywhere; }
+  #dose-design .good { background: var(--mint); color: var(--mint-ink); }
+  #dose-design .info { background: var(--blue); color: var(--blue-ink); }
+  #dose-design .warn { background: var(--amber); color: var(--amber-ink); }
+  #dose-design .danger { background: var(--red); color: var(--red-ink); }
+  #dose-design .violet { background: var(--violet); color: var(--violet-ink); }
+  #dose-design .tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; border-bottom: 1px solid var(--line); }
+  #dose-design .tab-link { position: relative; padding: 8px 10px; background: none; color: var(--subtle); }
+  #dose-design .tab-link[aria-current="page"] { color: var(--action); background: var(--mint); }
+  #dose-design .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr)); gap: 9px; }
+  #dose-design .metric { min-width: 0; min-height: 75px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  #dose-design .metric dt { color: var(--subtle); font-size: 12px; font-weight: 600; }
+  #dose-design .metric dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+  #dose-design .metric dd strong { font-size: 23px; line-height: 1.12; letter-spacing: -.045em; font-weight: 760; }
+  #dose-design .metric small { margin-top: 3px; font-size: 11px; line-height: 1.3; }
+  #dose-design .metric.metric-warn { background: var(--amber); border-color: transparent; }
+  #dose-design .metric.metric-warn dt, #dose-design .metric.metric-warn small { color: var(--amber-ink); }
+  #dose-design .metric.metric-danger { background: var(--red); border-color: transparent; }
+  #dose-design .metric.metric-danger dt, #dose-design .metric.metric-danger small { color: var(--red-ink); }
+  #dose-design .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(157px, 26%); gap: 12px; align-items: start; }
+  #dose-design .stack { display: grid; align-content: start; gap: 12px; min-width: 0; }
+  #dose-design .box { min-width: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
+  #dose-design .box-pad { padding: 13px 14px; }
+  #dose-design .box-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding: 12px 13px; }
+  #dose-design .box-head p { color: var(--subtle); font-size: 12px; margin-top: 2px; }
+  #dose-design .table-filter { padding: 0 13px 10px; display: flex; align-items: end; flex-wrap: wrap; gap: 7px; }
+  #dose-design .table-filter label { flex: 1 1 110px; max-width: 215px; }
+  #dose-design .table-wrap { max-width: 100%; overflow-x: auto; border-top: 1px solid var(--line); }
+  #dose-design table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; font-variant-numeric: tabular-nums; }
+  #dose-design th, #dose-design td { padding: var(--cell-pad) 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  #dose-design th { padding-block: 8px; color: var(--subtle); background: var(--canvas); font-size: 11px; font-weight: 690; white-space: nowrap; }
+  #dose-design th:first-child, #dose-design td:first-child { padding-inline-start: 13px; }
+  #dose-design th:last-child, #dose-design td:last-child { padding-inline-end: 13px; }
+  #dose-design tr:last-child td { border-bottom: 0; }
+  #dose-design td small { font-size: 11px; margin-top: 2px; }
+  #dose-design td .link { font-size: 12px; }
+  #dose-design .table-foot { border-top: 1px solid var(--line); padding: 8px 12px; font-size: 11px; color: var(--subtle); }
+  #dose-design .list-item { display: flex; align-items: start; justify-content: space-between; gap: 7px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  #dose-design .list-item:last-child { border-bottom: 0; }
+  #dose-design .list-item > div { min-width: 0; overflow-wrap: anywhere; }
+  #dose-design .list-item strong { display: block; font-size: 13px; }
+  #dose-design .list-item small { margin-top: 2px; }
+  #dose-design .box-pad > .actions, #dose-design .box-pad > .link { margin-top: 9px; }
+  #dose-design .fact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr)); gap: 13px; margin-top: 10px; }
+  #dose-design .fact-grid dt { color: var(--subtle); font-size: 11.5px; font-weight: 620; }
+  #dose-design .fact-grid dd { margin: 2px 0 0; font-size: 13px; font-weight: 640; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  #dose-design .notice { display: flex; gap: 9px; align-items: start; padding: 10px 12px; border-radius: 8px; }
+  #dose-design .notice svg { flex: none; margin-top: 2px; }
+  #dose-design .notice strong { font-size: 13px; }
+  #dose-design .notice p { font-size: 12px; margin-top: 2px; }
+  #dose-design .form { display: grid; gap: 10px; }
+  #dose-design .form h2 { margin-bottom: 10px; }
+  #dose-design .form input[aria-invalid="true"], #dose-design .form select[aria-invalid="true"], #dose-design .form textarea[aria-invalid="true"] { border-color: var(--red-ink); }
+  #dose-design .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #dose-design .field-wide { grid-column: 1 / -1; }
+  #dose-design .field-label { font-weight: 670; }
+  #dose-design .field-check { display: flex; align-items: start; gap: 8px; padding: 8px 0; }
+  #dose-design .field-hint { display: block; margin-top: 4px; color: var(--subtle); font-weight: 450; }
+  #dose-design .form-actions { justify-content: flex-end; padding: 5px 0 0; }
+  #dose-design .flow-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  #dose-design .flow-steps li { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--subtle); }
+  #dose-design .flow-steps li[aria-current="step"] { color: var(--action); font-weight: 700; }
+  #dose-design .step-no { display: inline-grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); font-variant-numeric: tabular-nums; font-size: 11px; }
+  #dose-design .flow-steps li[aria-current="step"] .step-no { background: var(--action); color: var(--action-text); border-color: var(--action); }
+  #dose-design .timeline { padding: 0 0 0 13px; margin: 11px 4px 0; list-style: none; border-left: 2px solid var(--line); }
+  #dose-design .timeline li { position: relative; padding-bottom: 12px; }
+  #dose-design .timeline li::before { position: absolute; inset: 6px auto auto -18px; width: 8px; height: 8px; border-radius: 50%; background: var(--action); content: ""; }
+  #dose-design .timeline li:last-child { padding-bottom: 1px; }
+  #dose-design .timeline p { margin-top: 2px; font-size: 12px; }
+  #dose-design .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #dose-design .lane-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr)); gap: 9px; align-items: start; }
+  #dose-design .lane { display: grid; gap: 7px; padding: 10px; background: var(--canvas); border: 1px solid var(--line); border-radius: 7px; }
+  #dose-design .bed { display: flex; flex-direction: column; align-items: start; gap: 4px; padding: 9px; text-align: left; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; }
+  #dose-design .bed[aria-current="page"], #dose-design .bed:hover { border-color: var(--action); }
+  #dose-design .bed strong { font-size: 13px; }
+  #dose-design .bed small { font-size: 11px; }
+  #dose-design .calendar th:first-child, #dose-design .calendar td:first-child { white-space: nowrap; width: 68px; }
+  #dose-design .calendar td { padding-block: 6px; height: 59px; }
+  #dose-design .calendar-event { display: grid; gap: 1px; width: 100%; min-width: 106px; padding: 6px 7px; border: 0; border-radius: 5px; text-align: left; font-weight: 650; }
+  #dose-design .calendar-event small { color: inherit; font-weight: 480; font-size: 10.5px; }
+  #dose-design .dose-table td { min-width: 96px; }
+  #dose-design .dose-table td:first-child { min-width: 155px; }
+  #dose-design .dose-table .link { display: block; margin-top: 4px; }
+  #dose-design .center-surface { width: min(100%, 470px); min-width: 0; margin-inline: auto; }
+  #dose-design .auth-shell { padding: clamp(15px, 5vw, 36px); }
+  #dose-design .auth-shell .wordmark { margin-bottom: 17px; }
+  #dose-design .auth-shell h1 { font-size: 27px; }
+  #dose-design .auth-shell .page-head { margin-bottom: 13px; }
+  #dose-design .receipt { width: min(100%, 500px); margin-inline: auto; border-top: 4px solid var(--action); }
+  #dose-design .receipt .page-head { padding: 13px; }
+  #dose-design .receipt .fact-grid { margin: 0; padding: 0 13px 13px; }
+  #dose-design .portal { width: min(100%, var(--portal-width)); margin-inline: auto; }
+  #dose-design .portal .topbar { min-height: 55px; }
+  #dose-design .portal .main-view { padding: 17px; }
+  #dose-design .portal .page-head { align-items: start; }
+  #dose-design .portal .page-head > div:first-child { flex-basis: 100%; }
+  #dose-design .portal .page-head h1 { font-size: 27px; }
+  #dose-design .portal .box-pad { padding: 14px; }
+  #dose-design .portal .portal-hero { display: grid; gap: 8px; padding: 16px; color: var(--nav-text); background: var(--nav); border: 0; }
+  #dose-design .portal .portal-hero small { color: var(--nav-muted); font-size: 13px; }
+  #dose-design .portal .portal-hero .action { align-self: start; width: fit-content; }
+  #dose-design .portal .list-item strong, #dose-design .portal .list-item .link { font-size: 14px; }
+  #dose-design .portal .field-grid { grid-template-columns: 1fr; }
+  #dose-design .portal .actions .action { min-height: 42px; }
+  #dose-design .portal-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; background: var(--panel); border-top: 1px solid var(--line); padding: 6px; }
+  #dose-design .portal-nav .tab-link { min-height: 42px; padding-inline: 3px; justify-content: center; text-align: center; }
+  #dose-design .ticket { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px; background: var(--mint); color: var(--mint-ink); padding: 13px; border-radius: 8px; }
+  #dose-design .ticket-number { font-size: 31px; font-variant-numeric: tabular-nums; letter-spacing: -.05em; font-weight: 770; }
+  #dose-design .display-shell { padding: clamp(15px, 5vw, 34px); background: var(--nav); color: var(--nav-text); }
+  #dose-design .display-shell h1 { margin-bottom: 12px; }
+  #dose-design .display-shell .ticket { margin-top: 9px; }
+  #dose-design .display-shell .secondary { color: var(--nav-muted); margin-top: 12px; }
+  @media (max-width: 900px) {
+    #dose-design .columns { grid-template-columns: minmax(0, 1fr); }
+    #dose-design .aside-content { grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); }
+  }
+  @media (max-width: 700px) {
+    #dose-design .atlas-controls { grid-template-columns: 1fr 1.2fr; gap: 7px 10px; }
+    #dose-design .atlas-label { grid-column: 1 / -1; }
+    #dose-design .atlas-controls label:last-child { grid-column: 1 / -1; }
+    #dose-design .workspace-grid { grid-template-columns: minmax(0, 1fr); }
+    #dose-design .sidebar { padding: 7px; display: flex; flex-wrap: wrap; gap: 3px; }
+    #dose-design .sidebar-title, #dose-design .side-heading { display: none; }
+    #dose-design .side-group { display: contents; }
+    #dose-design .nav-item { width: auto; min-height: 32px; padding: 6px; }
+    #dose-design .nav-item i, #dose-design .nav-item svg { display: none; }
+    #dose-design .site { display: none; }
+    #dose-design .main-view { padding: 12px; gap: 12px; }
+  }
+  @media (max-width: 430px) {
+    #dose-design .field-grid, #dose-design .split { grid-template-columns: minmax(0, 1fr); }
+    #dose-design .topbar { padding: 7px 9px; }
+    #dose-design .top-actions { gap: 3px; }
+    #dose-design .top-link { padding: 5px; font-size: 12px; }
+    #dose-design .form-actions .action { width: 100%; justify-content: center; }
+    #dose-design .portal-nav .tab-link { font-size: 11px; }
+  }
+  @media (pointer: coarse) {
+    #dose-design button, #dose-design .action, #dose-design .top-link, #dose-design .nav-item, #dose-design .tab-link { min-height: 44px; }
+    #dose-design input:not([type="checkbox"]), #dose-design select, #dose-design textarea { min-height: 44px; font-size: 16px; }
+  }
+</style>
+<script>
+(() => {
+  "use strict";
+
+  const root = document.getElementById("dose-design");
+  const screens = new Map();
+  const screen = (id, role, group, title, kind, config) => {
+    screens.set(id, { id, role, group, title, kind, ...config });
+  };
+  const value = (label, sub) => ({ label, sub });
+  const badge = (label, tone = "neutral") => ({ label, tone });
+  const to = (label, target, sub) => ({ label, target, sub });
+  const act = (label, target, feedback) => ({ label, target, feedback });
+  const table = (title, columns, rows, filters) => ({ title, columns, rows, filters });
+  const panel = (title, entries, action) => ({ title, entries, action });
+  const section = (title, fields) => ({ title, fields });
+  const patients = {
+    maya: { name: "Maya Patel", initials: "MP", mrn: "H-007431", dob: "18 Mar 1987", setting: "Encounter OP-3148", flags: [badge("Allergy on file", "warn"), badge("Outpatient", "info")] },
+    elias: { name: "Elias Mensah", initials: "EM", mrn: "H-004208", dob: "09 Feb 1964", setting: "East Ward · Bed E04", flags: [badge("Inpatient", "info"), badge("Falls precaution", "warn")] },
+    temp: { name: "Unknown patient", initials: "?", mrn: "TEMP-0284", dob: "Unverified", setting: "Emergency · Bay 2", flags: [badge("Temporary identity", "warn"), badge("High acuity", "danger")] }
+  };
+
+  const chartTabs = [
+    ["Overview", "d-chart"], ["History", "d-history"], ["Encounter", "d-encounter"],
+    ["Orders", "d-orders"], ["Results", "d-patient-results"], ["Medications", "d-meds"]
+  ];
+  const wardTabs = [
+    ["Overview", "n-patient"], ["Vitals", "n-vitals"], ["Tasks", "n-tasks"],
+    ["eMAR", "n-emar"], ["Handoff", "n-handoff"]
+  ];
+  const chartSection = {
+    "d-allergies": "d-chart", "d-problems": "d-chart", "d-docs": "d-history", "d-document": "d-history",
+    "d-result": "d-patient-results", "d-imaging-report": "d-patient-results", "n-vital-trend": "n-vitals"
+  };
+  const mainRoles = {
+    inventory: { label: "Store officer", name: "Amina Dube", initials: "AD", home: "inv-stock",
+      nav: [["Inventory", [["Stock and expiry", "inv-stock", "package"], ["Purchase orders", "inv-orders", "clipboard-list"], ["Stock approvals", "mgr-approve", "list-checks"]]]] },
+    manager: { label: "Facility manager", name: "Sam Adeyemi", initials: "SA", home: "mgr-reports",
+      nav: [["Facility reports", [["Operations", "mgr-reports", "bar-chart-3"], ["Inventory", "mgr-stock", "package"], ["Financial activity", "mgr-finance", "receipt"]]], ["Inventory", [["Stock approvals", "mgr-approve", "list-checks"], ["Purchase orders", "inv-orders", "clipboard-list"]]]] },
+    reception: { label: "Receptionist", name: "Jules Reyes", initials: "JR", home: "r-desk",
+      nav: [["Patient flow", [["Front desk", "r-desk", "layout-dashboard"], ["Patients", "r-search", "users-round"], ["Appointments", "r-calendar", "calendar-days"], ["Service queues", "r-queue", "list-ordered"], ["Admissions", "r-admit", "bed-double"]]], ["Administration", [["Invoices", "r-bills", "receipt"], ["Claims", "r-claims", "file-check-2"], ["Operations", "r-ops", "chart-no-axes-column"]]]] },
+    nurse: { label: "Nurse", name: "Noah Adeyemi", initials: "NA", home: "n-home",
+      nav: [["Care", [["Nursing station", "n-home", "layout-dashboard"], ["Triage", "n-triage", "clipboard-list"], ["Emergency", "n-ed", "ambulance"], ["Ward board", "n-ward", "bed-double"], ["Care tasks", "n-tasks", "list-checks"], ["Medication rounds", "n-emar", "pill"]]], ["Coordination", [["Specimens", "n-specimens", "test-tube"], ["Handoffs", "n-handoffs", "clipboard-pen-line"], ["Downtime recovery", "n-reconcile", "refresh-cw"]]]] },
+    doctor: { label: "Doctor", name: "Dr. Lena Ortiz", initials: "LO", home: "d-home",
+      nav: [["Clinical work", [["Worklist", "d-home", "layout-dashboard"], ["Patient search", "d-search", "search"], ["Results inbox", "d-result-inbox", "flask-conical"], ["Admissions", "d-ward", "bed-double"], ["Referrals", "d-referral", "send"]]], ["Patient chart", [["Chart overview", "d-chart", "file-heart"], ["Orders", "d-orders", "clipboard-list"], ["Medications", "d-meds", "pill"]]]] },
+    pharmacist: { label: "Pharmacist", name: "Mira Chen", initials: "MC", home: "ph-home",
+      nav: [["Pharmacy", [["Prescription queue", "ph-home", "layout-dashboard"], ["Dispense history", "ph-history", "receipt-text"], ["Ward supply", "ph-ward", "hospital"]]], ["Inventory", [["Stock", "ph-stock", "package"], ["Receive stock", "ph-receive", "package-plus"], ["Count and adjust", "ph-count", "list-checks"], ["Recalls", "ph-recall", "triangle-alert"], ["Formulary", "ph-formulary", "book-open"]]]] },
+    billing: { label: "Billing officer", name: "Amani Kamau", initials: "AK", home: "b-home",
+      nav: [["Billing & cashier", [["Invoices", "b-home", "receipt"], ["Find a visit", "b-visits", "search"], ["Cash shifts", "b-shift", "banknote"], ["Service prices", "b-prices", "list-checks"]]]] },
+    lab: { label: "Lab technologist", name: "Nia Mensah", initials: "NM", home: "lab-home",
+      nav: [["Laboratory", [["Signed orders", "lab-home", "list-ordered"], ["Specimens and results", "lab-order", "test-tube"], ["Independent verification", "lab-review", "file-check-2"]]]] },
+    radiology: { label: "Radiology", name: "Sam Okafor", initials: "SO", home: "rad-home",
+      nav: [["Radiology", [["Signed orders", "rad-home", "list-ordered"], ["Study and reports", "rad-study", "file-heart"], ["Sign report", "rad-sign", "file-check-2"]]]] },
+    patient: { label: "Patient", name: "Maya Patel", initials: "MP", home: "p-home" },
+    tech: { label: "Tech Services", name: "Leila Njoroge", initials: "LN", home: "ts-home",
+      nav: [["Support", [["Facility queue", "ts-home", "list-checks"], ["My reports", "ts-mine", "clipboard-list"], ["Ticket history", "ts-ticket", "file-check-2"]]]] },
+    shared: { label: "Shared screens", name: "Staff session", initials: "ST", home: "s-select",
+      nav: [["Workspace", [["Facility and role", "s-select", "building-2"], ["Inbox", "s-inbox", "inbox"], ["Patient search", "s-search", "search"]]], ["Availability", [["Downtime", "s-downtime", "wifi-off"], ["Connection restored", "s-sync", "refresh-cw"]]]] }
+  };
+
+  // Reception and registration
+  screen("r-desk", "reception", "Patient flow", "Front desk", "worklist", {
+    subtitle: "Friday, 4 December · Main campus",
+    actions: [act("Register patient", "r-register"), act("Book appointment", "r-book")],
+    metrics: [["Booked today", "28", "All clinic services"], ["Arrived", "12", "Since 07:00"], ["Waiting", "7", "Across active queues"], ["Identity reviews", "2", "Needs verification", "warn"]],
+    tables: [table("Today’s arrivals", ["Time", "Patient", "Service", "Status", "Next action"], [
+      ["09:00", to("Maya Patel", "r-profile", "H-007431"), "General medicine", badge("Arrived", "info"), to("Check in", "r-checkin")],
+      ["09:10", to("Tariq Okeke", "r-search", "H-006182"), "General medicine", badge("Triage", "violet"), to("View ticket", "r-queue")],
+      ["09:20", value("Anika Rao", "H-008015"), "Follow-up", badge("Booked"), "—"],
+      ["09:30", value("Sam Adeyemi", "H-003916"), "General medicine", badge("Booked"), "—"],
+      ["09:35", to("Noemi Diaz", "r-search", "H-008621"), "Walk-in", badge("Waiting", "warn"), to("View ticket", "r-queue")]
+    ], { search: "Find by patient or MRN", state: [3, "Arrival status"] })],
+    aside: [
+      panel("Needs attention", [to("Possible duplicate", "r-match", "Two records share a date of birth"), to("Admission requested", "r-admit", "East Ward · Receiving team pending")]),
+      panel("Unscheduled arrivals", [to("Find existing patient", "r-search", "Match before starting a walk-in"), to("Emergency intake", "r-emergency", "Open a temporary identity if needed")])
+    ]
+  });
+  screen("r-search", "reception", "Patient flow", "Patient directory", "worklist", {
+    subtitle: "Match an existing record before registering a patient.",
+    actions: [act("Register patient", "r-register")],
+    tables: [table("Matches", ["Patient", "MRN", "Date of birth", "Contact", "Identity status"], [
+      [to("Maya Patel", "r-profile"), "H-007431", "18 Mar 1987", "•••• 0184", badge("Verified", "good")],
+      [to("Maya I. Patel", "r-match"), "H-009171", "18 Mar 1987", "•••• 0121", badge("Review match", "warn")],
+      [to("Unknown patient", "r-identity"), "TEMP-0284", "Unverified", "—", badge("Temporary", "warn")]
+    ], { search: "Search name, MRN, date of birth or phone" })],
+    aside: [panel("Identity review", [to("Compare possible matches", "r-match", "Verify a second identifier"), to("Temporary identities", "r-identity", "Resolve with supporting evidence")])]
+  });
+  screen("r-register", "reception", "Patient flow", "Register patient", "form", {
+    subtitle: "Create a hospital identity for a new patient.",
+    steps: [["Identify", "Contact and consent", "Review"], 0],
+    sections: [
+      section("Patient identity", [["Legal given name", "Maya", "text", "", true], ["Legal family name", "Patel", "text", "", true], ["Date of birth", "1987-03-18", "date", "", true], ["Preferred name", "Maya"], ["Identification type", ["Hospital MRN", "Government ID", "Temporary"]], ["Identifier or verification reference", "Match at reception"]]),
+      section("Contact", [["Mobile", "•••• 0184", "tel"], ["Preferred language", ["English", "Interpreter requested"]], ["Communication consent", false, "check", "Record consent by channel in the patient profile."]])
+    ],
+    actions: [act("Review possible matches", "r-match"), act("Cancel", "r-desk")],
+    aside: [panel("Before creating an MRN", [value("Search the patient index", "Check name variants and prior facility identifiers."), value("Confirm two identifiers", "Record the source and date of verification.")])]
+  });
+  screen("r-profile", "reception", "Patient flow", "Patient administration", "record", {
+    patient: "maya", subtitle: "Demographics, contact details and administrative activity",
+    actions: [act("Start check-in", "r-checkin"), act("Edit demographics", "r-edit"), act("Book visit", "r-book")],
+    factsTitle: "Identity and contacts", facts: [["Preferred name", "Maya"], ["Verification", "Verified at main entrance"], ["Mobile", "•••• 0184"], ["Language", "English"], ["Portal", "Invitation eligible"], ["Coverage", "Verification due"]],
+    timeline: [["Appointment booked", "2 Dec · 14:18", "General medicine · 4 Dec 09:00", "r-appt"], ["Contact verified", "2 Dec · 14:16", "Mobile ending in 0184"], ["MRN linked", "25 Oct · 10:05", "Main campus"]],
+    aside: [panel("Administration", [to("Coverage and eligibility", "r-coverage"), to("Consent and documents", "r-docs"), to("Send portal invitation", "r-invite"), to("Invoices", "r-bills")])]
+  });
+  screen("r-edit", "reception", "Patient flow", "Edit demographics", "form", {
+    patient: "maya",
+    sections: [section("Contact and preferences", [["Preferred name", "Maya"], ["Phone", "•••• 0184", "tel"], ["Address", "Address supplied at registration"], ["Preferred language", ["English", "Interpreter requested"]], ["Reason for correction", "", "textarea", "Changes to verified identity are routed for review.", true]])],
+    actions: [act("Save correction", "r-profile", "Demographic correction recorded."), act("Cancel", "r-profile")]
+  });
+  screen("r-match", "reception", "Patient flow", "Possible duplicate", "compare", {
+    subtitle: "Compare identifiers before continuing registration.",
+    alert: ["warn", "A possible match needs review", "Date of birth matches. Phone and MRN differ."],
+    compare: [
+      ["Existing record", [["Name", "Maya Patel"], ["MRN", "H-007431"], ["Date of birth", "18 Mar 1987"], ["Mobile", "•••• 0184"], ["Open visits", "1"]]],
+      ["Candidate record", [["Name", "Maya I. Patel"], ["MRN", "H-009171"], ["Date of birth", "18 Mar 1987"], ["Mobile", "•••• 0121"], ["Open visits", "0"]]]
+    ],
+    actions: [act("Open verified record", "r-profile"), act("Send identity review", "r-identity"), act("Return to registration", "r-register")]
+  });
+  screen("r-identity", "reception", "Patient flow", "Identity reconciliation", "form", {
+    subtitle: "Assigned identity reviewer · Request ID-1052",
+    alert: ["warn", "Temporary identity has active orders", "Review the linked visit and coordinate replacement of labels before resolving."],
+    sections: [section("Review evidence", [["Source identifier", "TEMP-0284 · Emergency Bay 2", "read"], ["Proposed patient match", "Pending corroboration"], ["Supporting evidence", "", "textarea", "Record who verified the match and the identifiers checked.", true], ["Disposition", ["Keep pending", "Request independent approval", "Confirm distinct records"]]])],
+    actions: [act("Record decision", "r-search", "Identity review updated."), act("Return to comparison", "r-match")],
+    aside: [panel("Linked records", [value("1 emergency encounter", "An assigned nurse owns open tasks."), value("1 specimen label", "Reprint and re-identify after approval."), to("Independent approval", "r-identity-approve", "Restricted identity review")])]
+  });
+  screen("r-identity-approve", "reception", "Patient flow", "Approve identity reconciliation", "form", {
+    subtitle: "Independent identity reviewer · ID-1052",
+    alert: ["warn", "Changes affect an active emergency encounter", "Confirm supporting evidence, preserve identifier aliases and assign relabeling follow-up."],
+    sections: [section("Identity decision", [["Source record", "TEMP-0284 · Emergency Bay 2", "read"], ["Destination record", "Verified match under review", "read"], ["Decision", ["Approve verified link", "Keep records separate", "Request further evidence"]], ["Decision rationale", "", "textarea", "", true], ["Original IDs and dependent work reviewed", false, "check", "", true]])],
+    actions: [act("Record identity approval", "r-search", "Identity review decision recorded with provenance."), act("Back to evidence", "r-identity")]
+  });
+  screen("r-emergency", "reception", "Patient flow", "Emergency intake", "form", {
+    subtitle: "Create the minimum arrival record and route to emergency triage.",
+    alert: ["danger", "Send to triage immediately", "Record available identifiers while the clinical team begins assessment."],
+    sections: [section("Arrival", [["Identity status", ["Unknown · issue temporary MRN", "Verified existing patient"]], ["Temporary MRN", "TEMP-0284", "read"], ["Arrived at", "09:04", "time", "", true], ["Arrival source", ["Walk-in", "Ambulance", "Transfer"]], ["Destination", ["Emergency triage", "Emergency Bay 2"]], ["Known information", "", "textarea"]])],
+    actions: [act("Issue wristband and open visit", "r-queue", "Emergency visit opened and routed to triage."), act("Find patient", "r-search")]
+  });
+  screen("r-calendar", "reception", "Scheduling", "Appointments", "calendar", {
+    subtitle: "Friday, 4 December · Main campus",
+    actions: [act("New appointment", "r-book"), act("Manage availability", "r-availability")],
+    calendar: {
+      columns: ["Time", "General medicine", "Follow-up clinic", "Procedure room"],
+      rows: [
+        ["08:30", [to("Open", "r-book"), "neutral"], [value("Unavailable", "Staff meeting"), "neutral"], [value("Room setup", "08:30–09:00"), "violet"]],
+        ["09:00", [to("Maya Patel", "r-appt", "09:00–09:20 · Booked"), "good"], [to("Open", "r-book"), "neutral"], [to("Reserved", "r-availability", "09:00–09:30"), "info"]],
+        ["09:30", [value("Sam Adeyemi", "09:30–09:50 · Booked"), "good"], [value("Anika Rao", "09:30–09:45 · Booked"), "good"], [to("Open", "r-book"), "neutral"]],
+        ["10:00", [to("Open", "r-book"), "neutral"], [to("Open", "r-book"), "neutral"], [value("Room hold", "Pending confirmation"), "warn"]]
+      ]
+    }
+  });
+  screen("r-book", "reception", "Scheduling", "Book appointment", "form", {
+    patient: "maya", steps: [["Service", "Slot", "Confirm"], 1],
+    sections: [
+      section("Service and time", [["Service", ["General medicine", "Follow-up clinic", "Procedure"]], ["Location", ["Main campus · Clinic 3", "East wing"]], ["Date", "2026-12-04", "date", "", true], ["Available slot", ["09:00 · Dr. Ortiz", "10:20 · Dr. Ortiz", "11:00 · First available"]]]),
+      section("Patient requirements", [["Visit mode", ["In person", "Virtual if available"]], ["Interpreter", false, "check"], ["Booking note", "", "textarea"]])
+    ],
+    actions: [act("Confirm booking", "r-appt", "Appointment booked."), act("Back to calendar", "r-calendar")],
+    aside: [panel("Booking summary", [value("Maya Patel", "General medicine · Clinic 3"), value("Slot held", "Review before the hold expires.")])]
+  });
+  screen("r-appt", "reception", "Scheduling", "Appointment details", "record", {
+    patient: "maya", subtitle: "APT-4932 · Booked",
+    actions: [act("Check in", "r-checkin"), act("Change appointment", "r-reschedule")],
+    factsTitle: "Booking", facts: [["When", "Fri, 4 Dec · 09:00"], ["Service", "General medicine"], ["Clinician", "Dr. Lena Ortiz"], ["Location", "Clinic 3 · Main campus"], ["Booked by", "Portal · verified account"], ["Reminder", "Delivered"]],
+    timeline: [["Patient arrived", "4 Dec · 08:58", "Matched at the reception desk"], ["Appointment confirmed", "2 Dec · 14:18", "Slot and confirmation reference assigned"]]
+  });
+  screen("r-reschedule", "reception", "Scheduling", "Change appointment", "form", {
+    patient: "maya", subtitle: "APT-4932 · Current slot 4 Dec at 09:00",
+    sections: [section("Change request", [["Action", ["Reschedule", "Cancel appointment", "Mark no-show"]], ["New slot", ["4 Dec · 10:20", "7 Dec · 09:20"]], ["Reason", "", "textarea", "Record the request or outcome for the existing appointment.", true]])],
+    actions: [act("Confirm change", "r-calendar", "Appointment change recorded."), act("Keep appointment", "r-appt")]
+  });
+  screen("r-availability", "reception", "Scheduling", "Clinic availability", "form", {
+    subtitle: "Scheduling coordinator · Main campus",
+    sections: [section("Slot rules", [["Clinic", ["General medicine", "Follow-up clinic", "Procedure room"]], ["Date", "2026-12-04", "date"], ["Start", "09:00", "time"], ["End", "10:00", "time"], ["Change", ["Block for staff meeting", "Open booking slots", "Change capacity"]], ["Reason", "", "textarea", "Existing bookings needing reassignment are flagged.", true]])],
+    actions: [act("Save availability", "r-calendar", "Availability change recorded."), act("Back to calendar", "r-calendar")]
+  });
+  screen("r-checkin", "reception", "Patient flow", "Check in patient", "form", {
+    patient: "maya", subtitle: "Confirm identity and assign the next service.",
+    steps: [["Match identity", "Confirm arrival", "Issue ticket"], 1],
+    sections: [
+      section("Arrival", [["Visit type", ["Scheduled appointment", "Walk-in"]], ["Appointment", "APT-4932 · 09:00", "read"], ["Service", ["General medicine", "Emergency", "Follow-up clinic"]], ["Next service queue", ["Main campus triage", "Clinic 3 waiting", "Emergency triage"]], ["Patient identity confirmed using two approved identifiers", false, "check", "Confirm name and date of birth or MRN with the patient.", true]])
+    ],
+    actions: [act("Check in and issue ticket", "r-queue", "Checked in. Ticket A-014 issued for triage."), act("Cancel", "r-desk")],
+    aside: [panel("Visit readiness", [value("Appointment verified", "09:00 · General medicine"), to("Coverage review", "r-coverage", "Follow up after intake if needed")])]
+  });
+  screen("r-queue", "reception", "Patient flow", "Service queues", "worklist", {
+    subtitle: "Main campus · Updated 09:12",
+    actions: [act("Check in patient", "r-checkin"), act("Open public display", "s-public")],
+    tables: [table("Active tickets", ["Ticket", "Patient", "Service", "Wait", "Status", "Next action"], [
+      ["A-014", to("Maya Patel", "r-profile", "H-007431"), "Triage", "04 min", badge("Waiting", "warn"), to("Route", "r-route")],
+      ["A-012", value("Tariq Okeke", "H-006182"), "Clinic 3", "10 min", badge("Called", "info"), "—"],
+      ["E-028", to("Unknown patient", "r-identity", "TEMP-0284"), "Emergency", "02 min", badge("In service", "good"), to("Review identity", "r-identity")]
+    ], { search: "Find ticket or patient", state: [4, "Status"] })],
+    aside: [panel("Next service", [value("Triage desk", "A-014 · Waiting"), value("Emergency bay 2", "E-028 · Clinical team assigned")])]
+  });
+  screen("r-route", "reception", "Patient flow", "Route queue ticket", "form", {
+    patient: "maya", subtitle: "A-014 · Triage waiting",
+    sections: [section("Routing action", [["Action", ["Send to service", "Recall ticket", "Skip with reason", "Cancel ticket"]], ["Destination", ["Main campus triage", "Clinic 3", "Billing desk"]], ["Reason", "", "textarea", "Clinical priority changes use the triage workspace."]])],
+    actions: [act("Update ticket", "r-queue", "Ticket updated."), act("Cancel", "r-queue")]
+  });
+  screen("r-admit", "reception", "Admissions", "Admission requests", "worklist", {
+    tables: [table("Signed requests", ["Patient", "Ward and bed", "Status", "Requested"], [
+      [to("Elias Mensah", "r-admission", "H-004208 · VIS-256"), "Demo Ward", badge("Requested", "info"), "4 Dec · 09:05"],
+      [value("Noemi Diaz", "H-008621 · VIS-259"), "Demo Ward · D02", badge("Reserved", "warn"), "4 Dec · 09:12"]
+    ], { search: "Name, MRN, visit or ward", state: [2, "Status"] })]
+  });
+  screen("r-admission", "reception", "Admissions", "Reserve bed", "form", {
+    patient: "elias", subtitle: "VIS-256 · Signed by Dr. Lena Ortiz",
+    sections: [section("Available beds", [["Requested ward", "Demo Ward", "read"], ["Choose available bed", ["D01 · Demo Ward"]]])],
+    actions: [act("Reserve bed", "n-transfer", "D01 reserved. A nurse must confirm arrival."), act("Back to admission requests", "r-admit")]
+  });
+  screen("r-docs", "reception", "Patient flow", "Consent and documents", "form", {
+    patient: "maya", subtitle: "Record an administrative consent or supporting document.",
+    sections: [section("Document record", [["Category", ["Registration consent", "Contact consent", "Identity evidence"]], ["Status", ["Granted", "Declined", "Revoked", "Pending"]], ["Verified by", "Jules Reyes", "read"], ["Document reference", ""], ["Record source and limitations", "", "textarea", "", true]])],
+    actions: [act("Record document", "r-profile", "Document record saved."), act("Cancel", "r-profile")]
+  });
+  screen("r-invite", "reception", "Patient flow", "Portal invitation", "form", {
+    patient: "maya",
+    sections: [section("Verify delivery", [["Channel", ["Verified mobile ending 0184", "Verified email"]], ["Recipient", "Maya Patel", "read"], ["Confirm verified contact and authority to invite", false, "check", "", true]])],
+    actions: [act("Issue invitation", "r-profile", "Sample invitation issued."), act("Cancel", "r-profile")]
+  });
+  screen("r-coverage", "reception", "Revenue", "Coverage and eligibility", "form", {
+    patient: "maya",
+    sections: [section("Coverage check", [["Payer", ["Example Health Plan", "Self-pay"]], ["Member reference", "•••• 2219"], ["Verification status", ["Pending", "Eligible", "Ineligible", "Manual review"]], ["Expires", "2026-12-31", "date"], ["Source and verification details", "", "textarea"]])],
+    actions: [act("Record verification", "r-profile", "Coverage record updated."), act("Prepare estimate", "r-estimate")],
+    aside: [panel("Eligibility history", [value("Response pending", "Requested 4 Dec at 08:59"), value("Care proceeds per clinical priority", "Follow up on coverage separately.")])]
+  });
+  screen("r-estimate", "reception", "Revenue", "Visit estimate", "record", {
+    patient: "maya", subtitle: "EST-1771 · Valid until 4 Dec · Example currency USD",
+    actions: [act("Open billing", "r-bills"), act("Review coverage", "r-coverage")],
+    factsTitle: "Estimated responsibility", facts: [["Estimate", "USD 80.00"], ["Estimated payer share", "USD 0.00 pending eligibility"], ["Patient estimate", "USD 80.00"]],
+    tables: [table("Estimated services", ["Service", "Quantity", "Estimated amount"], [["Outpatient consult", "1", "USD 60.00"], ["Sample lab service", "1", "USD 20.00"]])]
+  });
+  screen("r-bills", "reception", "Revenue", "Invoices", "worklist", {
+    subtitle: "Main campus billing desk",
+    actions: [act("Open patient account", "r-invoice"), act("Close cash session", "r-closeout")],
+    metrics: [["Issued today", "31", "Across this facility"], ["Pending reconciliation", "3", "Provider or ledger review", "warn"]],
+    tables: [table("Account balances", ["Invoice", "Patient", "Balance", "Status"], [
+      [to("INV-1842", "r-invoice"), "Maya Patel · H-007431", "USD 80.00", badge("Issued", "info")],
+      [value("INV-1834"), "Sam Adeyemi · H-003916", "USD 0.00", badge("Paid", "good")],
+      [to("INV-1820", "r-claim"), "Elias Mensah · H-004208", "USD 50.00", badge("Coverage review", "warn")]
+    ], { search: "Patient or invoice number", state: [3, "Invoice status"] })]
+  });
+  screen("r-invoice", "reception", "Revenue", "Invoice INV-1842", "record", {
+    patient: "maya", subtitle: "Issued 4 Dec · USD",
+    actions: [act("Collect payment", "r-payment"), act("Request adjustment", "r-adjust"), act("Administrative checkout", "r-checkout")],
+    factsTitle: "Balance", facts: [["Total", "USD 80.00"], ["Payments allocated", "USD 0.00"], ["Patient balance", "USD 80.00"], ["Payer balance", "USD 0.00"]],
+    tables: [table("Posted charges", ["Service", "Source", "Qty", "Amount"], [["Outpatient consult", "OP-3148", "1", "USD 60.00"], ["Sample lab service", "Order LAB-730", "1", "USD 20.00"]])],
+    aside: [panel("Reconciliation", [value("Charges current", "All accepted service events posted."), to("Coverage", "r-coverage", "Eligible to verify")])]
+  });
+  screen("r-payment", "reception", "Revenue", "Collect payment", "form", {
+    patient: "maya", subtitle: "INV-1842 · Cash collection entitlement",
+    sections: [section("Payment details", [["Balance", "USD 80.00", "read"], ["Method", ["Cash", "External terminal", "Bank transfer pending"]], ["Amount in USD", "80.00", "number", "Enter the amount actually received.", true], ["Reference", ""], ["Confirm the payment was received", false, "check", "", true]])],
+    actions: [act("Record payment", "r-receipt", "Example collection recorded."), act("Back to invoice", "r-invoice")],
+    aside: [panel("Settlement", [value("Cash session CSH-402", "Jules Reyes · Main campus"), value("Pending transfer", "Verify provider status before retry.")])]
+  });
+  screen("r-receipt", "reception", "Revenue", "Payment receipt", "receipt", {
+    subtitle: "RCT-9914 · Harbor General Hospital",
+    facts: [["Invoice", "INV-1842"], ["Amount received", "USD 80.00"], ["Paid on", "4 Dec · 10:07"], ["Method", "Cash"], ["Patient", "Maya Patel"], ["Balance", "USD 0.00"]],
+    tables: [table("Allocation", ["Reference", "Amount"], [["Invoice INV-1842", "USD 80.00"]])],
+    actions: [act("Preview reprint", null, "The sample receipt is ready to print."), act("Return to invoices", "r-bills")]
+  });
+  screen("r-checkout", "reception", "Patient flow", "Administrative checkout", "form", {
+    patient: "maya", subtitle: "OP-3148 · End of front-desk visit",
+    sections: [section("Visit checkout", [["Clinical disposition", "Completed by care team", "read"], ["Follow-up task", "Assigned to Dr. Lena Ortiz", "read"], ["Administrative outcome", ["Checkout complete", "Follow-up booking requested", "Billing follow-up assigned"]], ["Patient guidance or booking reference", "", "textarea"]])],
+    actions: [act("Complete administrative checkout", "r-desk", "Checkout recorded. Assigned follow-up remains open."), act("Review invoice", "r-invoice")]
+  });
+  screen("r-adjust", "reception", "Revenue", "Request refund or credit", "form", {
+    patient: "maya", subtitle: "INV-1842 · Request for independent approval",
+    sections: [section("Adjustment request", [["Type", ["Credit note", "Payment refund", "Invoice correction"]], ["Amount in USD", "", "number", "Reference the original posted amount.", true], ["Reference", "INV-1842"], ["Reason and evidence", "", "textarea", "", true]])],
+    actions: [act("Submit for review", "r-bills", "Adjustment request queued for an independent reviewer."), act("Cancel", "r-invoice")]
+  });
+  screen("r-approval", "reception", "Revenue", "Review financial adjustment", "form", {
+    patient: "maya", subtitle: "Finance approver entitlement · ADJ-117",
+    alert: ["warn", "Independent approval required", "Requested by Jules Reyes. Review the original posted payment."],
+    sections: [section("Approval", [["Original payment", "RCT-9914 · USD 80.00", "read"], ["Requested credit", "USD 20.00", "read"], ["Decision", ["Approve credit", "Return for evidence", "Reject"]], ["Reviewer rationale", "", "textarea", "", true]])],
+    actions: [act("Record decision", "r-bills", "Adjustment review recorded."), act("Back to invoice", "r-invoice")]
+  });
+  screen("r-claims", "reception", "Revenue", "Claims worklist", "worklist", {
+    subtitle: "Payer interface · Reconciliation required",
+    tables: [table("Claims", ["Claim", "Payer", "Amount", "Status", "Owner"], [
+      [to("CLM-4904", "r-claim"), "Example Health Plan", "USD 125.00", badge("Rejected", "warn"), "Revenue desk"],
+      [to("CLM-4901", "r-claim"), "Example Health Plan", "USD 95.00", badge("Submitted", "info"), "Revenue desk"],
+      [to("CLM-4887", "r-claim"), "Example Health Plan", "USD 120.00", badge("Settled", "good"), "Remittance"]
+    ], { state: [3, "Claim status"] })]
+  });
+  screen("r-claim", "reception", "Revenue", "Claim CLM-4904", "form", {
+    patient: "elias", subtitle: "Entitled revenue operator · Linked to INV-1820",
+    alert: ["warn", "Payer returned a coverage mismatch", "Verify the policy reference before resubmitting."],
+    sections: [section("Payer response and correction", [["Submission", "Version 1 · 4 Dec 08:11", "read"], ["Payer response", "Coverage reference requires verification", "read"], ["Corrected coverage reference", "", "text", "", true], ["Resubmission reason", "", "textarea", "", true]])],
+    actions: [act("Submit corrected claim", "r-claims", "Corrected claim entered the outbound queue."), act("Back to claims", "r-claims")]
+  });
+  screen("r-closeout", "reception", "Revenue", "Cash session close", "form", {
+    subtitle: "CSH-402 · Main campus · Jules Reyes",
+    sections: [section("End-of-shift count", [["Expected cash", "USD 380.00", "read"], ["Actual cash in USD", "", "number", "", true], ["Variance reason", "", "textarea", "Complete when the count differs from the ledger."]])],
+    actions: [act("Submit reconciliation", "r-bills", "Cash count submitted for reconciliation."), act("Return to invoices", "r-bills")]
+  });
+  screen("r-ops", "reception", "Operations", "Daily operations", "worklist", {
+    subtitle: "Main campus · Friday, 4 December · Sample shift",
+    actions: [act("Report a problem", "r-tech-report")],
+    metrics: [["Median triage wait", "12 min", "Arrival to triage"], ["Pending adjustments", "2", "Approval due", "warn"], ["Unresolved arrivals", "3", "Identity or routing"]],
+    tables: [table("Exception worklist", ["Issue", "Owner", "Age", "Next action"], [
+      [value("Possible duplicate", "ID-1052"), "Identity review", "12 min", to("Review identity", "r-identity")],
+      [value("Credit request", "ADJ-117"), "Finance approver", "8 min", to("Review adjustment", "r-approval")],
+      [value("Coverage rejected", "CLM-4904"), "Revenue desk", "41 min", to("Review claim", "r-claim")]
+    ])]
+  });
+
+  screen("r-tech-report", "reception", "Operations", "Report a problem", "form", {
+    subtitle: "Send operational and technical details to the facility support queue.",
+    sections: [section("Support report", [["Summary", "", "text", "", true],
+      ["Affected area", ["Registration", "Appointments and queues", "Network or connection", "Printer or device", "General"]],
+      ["Impact", ["Routine", "Work slowed", "Work blocked"]],
+      ["What happened?", "", "textarea", "Include the steps and outcome. Keep patient identifiers and credentials out of the report.", true],
+      ["Error reference (optional)", "", "text"]])],
+    actions: [act("Submit report", "ts-mine", "Ticket submitted to Tech Services."), act("Back to daily operations", "r-ops")]
+  });
+
+  // Billing and cashier screens
+  screen("b-home", "billing", "Invoices", "Invoice list", "worklist", {
+    subtitle: "Main campus · Self-pay invoices",
+    actions: [act("Find a visit", "b-visits"), act("Open cash shift", "b-shift")],
+    tables: [table("Invoices", ["Invoice", "Patient", "Status", "Balance"], [
+      [to("INV-1842", "b-invoice", "OP-3148"), value("Maya Patel", "H-007431"), badge("Issued", "info"), "KES 500.00"],
+      ["INV-1840", value("Elias Mensah", "H-004208"), badge("Paid", "good"), "KES 0.00"]
+    ], { search: "Invoice, visit, name or MRN", state: [2, "Status"] })]
+  });
+  screen("b-visits", "billing", "Invoices", "Find a checked-in visit", "worklist", {
+    tables: [table("Billable visits", ["Visit", "Patient", "Invoice"], [
+      ["OP-3148", value("Maya Patel", "H-007431"), to("Open invoice", "b-invoice")],
+      ["OP-3150", value("Elias Mensah", "H-004208"), to("Create invoice", "b-invoice")]
+    ], { search: "Visit number, name or MRN" })]
+  });
+  screen("b-invoice", "billing", "Invoices", "Invoice INV-1842", "record", {
+    patient: "maya", subtitle: "OP-3148 · Self-pay",
+    factsTitle: "Invoice balance", facts: [["Invoice total", "KES 500.00"], ["Payments", "KES 0.00"], ["Approved credits", "KES 0.00"], ["Patient balance", "KES 500.00"]],
+    tables: [table("Charges", ["Service", "Quantity", "Rate", "Amount"], [["Outpatient consultation", "1", "KES 500.00", "KES 500.00"]])],
+    actions: [act("Record payment", "b-payment"), act("Request credit", "b-credit")]
+  });
+  screen("b-payment", "billing", "Invoices", "Record a payment", "form", {
+    patient: "maya", subtitle: "INV-1842",
+    sections: [section("Payment", [["Amount in KES", "500.00", "number", "", true], ["Method", ["Cash", "M-Pesa (manual)"]],
+      ["M-Pesa reference", "", "text", "Enter the reference of an externally confirmed payment."]])],
+    actions: [act("Record payment", "b-receipt", "Sample payment recorded."), act("Back to invoice", "b-invoice")]
+  });
+  screen("b-receipt", "billing", "Invoices", "Cash receipt RCT-284", "receipt", {
+    subtitle: "Harbor General Hospital · Main campus",
+    facts: [["Invoice", "INV-1842"], ["Patient", "Maya Patel"], ["MRN", "H-007431"], ["Received", "KES 500.00"], ["Method", "Cash"], ["Recorded by", "Amani Kamau"]],
+    actions: [act("Preview print", null, "Sample receipt ready to print."), act("Back to invoices", "b-home")]
+  });
+  screen("b-credit", "billing", "Invoices", "Request an invoice credit", "form", {
+    patient: "maya", subtitle: "INV-1842 · Administrator review",
+    sections: [section("Credit request", [["Outstanding balance", "KES 500.00", "read"], ["Credit amount in KES", "", "number", "", true], ["Reason", "", "textarea", "", true]])],
+    actions: [act("Request credit", "b-home", "Sample credit is pending independent approval."), act("Back to invoice", "b-invoice")]
+  });
+  screen("b-shift", "billing", "Cash shifts", "Reconcile a cash shift", "form", {
+    subtitle: "Main campus · Amani Kamau",
+    sections: [section("Current shift", [["Opening cash", "KES 100.00", "read"], ["Cash collected", "KES 500.00", "read"],
+      ["Manual M-Pesa", "KES 200.00", "read"], ["Expected drawer", "KES 600.00", "read"], ["Counted cash in KES", "", "number", "", true],
+      ["Cash difference reason", "", "textarea", "Required when the count differs."]])],
+    actions: [act("Close cash shift", "b-home", "Sample cash count reconciled.")]
+  });
+  screen("b-prices", "billing", "Prices", "Self-pay service prices", "worklist", {
+    subtitle: "Current and scheduled facility rates",
+    tables: [table("Service prices", ["Service", "Current rate", "Next rate"], [
+      ["Outpatient consultation", "KES 500.00", "—"],
+      ["Training laboratory test", "No active price", "—"]
+    ], { search: "Service name or code" })]
+  });
+
+  // Nursing screens
+  screen("n-home", "nurse", "Care", "Nursing station", "worklist", {
+    subtitle: "Main campus · Day shift · 07:00–15:00",
+    actions: [act("Open triage", "n-triage"), act("Open ward board", "n-ward")],
+    metrics: [["Triage waiting", "4", "Main campus"], ["Ward assignments", "6", "East Ward"], ["Doses due", "3", "Current round"], ["Handoffs pending", "2", "Acceptance needed", "warn"]],
+    tables: [table("My next actions", ["Due", "Patient", "Task", "Priority", "Action"], [
+      ["09:08", to("Unknown patient", "n-ed", "TEMP-0284 · Bay 2"), "Reassessment", badge("High acuity", "danger"), to("Assess", "n-ed-assess")],
+      ["09:15", to("Maya Patel", "n-assess", "A-014 · Triage"), "Initial triage", badge("Waiting", "warn"), to("Start triage", "n-assess")],
+      ["09:30", to("Elias Mensah", "n-patient", "East Ward · E04"), "Medication round", badge("Due soon", "info"), to("Open eMAR", "n-emar")],
+      ["10:00", to("Elias Mensah", "n-patient", "East Ward · E04"), "Nurse observations", badge("Routine"), to("Record vitals", "n-vitals")]
+    ], { state: [3, "Priority"] })],
+    aside: [panel("Shift coordination", [to("Accept transfer", "n-transfer", "East Ward · Team notified"), to("Specimens awaiting pickup", "n-specimens", "Collection and handoff")])]
+  });
+  screen("n-triage", "nurse", "Care", "Triage queue", "worklist", {
+    subtitle: "Main campus triage · Updated 09:12",
+    actions: [act("Emergency board", "n-ed")],
+    tables: [table("Waiting and in assessment", ["Ticket", "Patient", "Wait", "Acuity", "State"], [
+      ["A-014", to("Maya Patel", "n-assess", "H-007431"), "04 min", badge("Unassessed"), badge("Waiting", "warn")],
+      ["A-010", value("Tariq Okeke", "H-006182"), "11 min", badge("Urgent", "warn"), badge("In assessment", "info")],
+      ["A-016", value("Noemi Diaz", "H-008621"), "02 min", badge("Unassessed"), badge("Waiting", "warn")]
+    ], { search: "Find ticket or patient", state: [4, "Stage"] })],
+    aside: [panel("Routing", [value("General medicine", "Clinic 3 receiving"), value("Reassessment", "Assigned nurse and due time shown per ticket")])]
+  });
+  screen("n-assess", "nurse", "Care", "Triage assessment", "form", {
+    patient: "maya", subtitle: "A-014 · Main campus triage",
+    sections: [
+      section("Identity and reason for visit", [["Verify patient with two approved identifiers", false, "check", "", true], ["Presenting concern", "Follow-up after recent symptoms", "textarea", "", true], ["Allergy status", ["Allergy on file · confirm history", "Patient unable to confirm", "Report new allergy"]]]),
+      section("Observations and routing", [["Blood pressure (mmHg)", "116/74"], ["Pulse (beats/min)", "78", "number"], ["Temperature (°C)", "36.8", "number"], ["SpO₂ (%)", "98", "number"], ["Acuity", ["Routine", "Urgent", "High acuity"]], ["Destination", ["General medicine · Clinic 3", "Emergency bay"]], ["Override or reassessment reason", "", "textarea"]])
+    ],
+    actions: [act("Complete triage and route", "n-triage", "Assessment recorded. Clinic 3 notified."), act("Save draft", null, "Triage draft saved in this preview.")],
+    aside: [panel("Visit context", [value("Booked visit", "4 Dec · General medicine"), value("Identity", "Wristband and patient response checked at triage.")])]
+  });
+  screen("n-ed", "nurse", "Care", "Emergency board", "worklist", {
+    subtitle: "Emergency department · Updated 09:12",
+    actions: [act("Open emergency arrival", "n-temp")],
+    metrics: [["High acuity", "1", "Immediate reassessment", "danger"], ["Observation", "2", "Assigned care teams"], ["Awaiting disposition", "1", "Review requested", "warn"]],
+    tables: [table("Active emergency visits", ["Location", "Patient", "Arrival", "Acuity", "Owner", "Next action"], [
+      ["Bay 2", to("Unknown patient", "n-ed-assess", "TEMP-0284"), "09:04", badge("High acuity", "danger"), "N. Adeyemi", to("Reassess", "n-ed-assess")],
+      ["Obs 1", to("Elias Mensah", "n-patient", "H-004208"), "08:15", badge("Observation", "info"), "East Ward", to("Transfer", "n-transfer")]
+    ], { state: [3, "Acuity"] })]
+  });
+  screen("n-temp", "nurse", "Care", "Urgent temporary registration", "form", {
+    alert: ["danger", "Immediate clinical workflow", "Issue the unique temporary wristband and continue triage."],
+    sections: [section("Minimum arrival identifiers", [["Temporary MRN", "TEMP-0284", "read"], ["Arrival time", "09:04", "time"], ["Location", ["Emergency Bay 2", "Emergency triage"]], ["Wristband reference", "WB-T0284"], ["Known identifiers or source", "", "textarea"]])],
+    actions: [act("Open emergency encounter", "n-ed-assess", "Emergency encounter opened and temporary band assigned.")]
+  });
+  screen("n-ed-assess", "nurse", "Care", "Emergency reassessment", "form", {
+    patient: "temp", subtitle: "Bay 2 · Reassessment due at 09:12",
+    sections: [section("Reassessment", [["Wristband confirmed", false, "check", "", true], ["Assessment time", "09:12", "time"], ["Current acuity", ["High acuity", "Urgent", "Observation"]], ["Clinical team", ["Emergency team", "Observation team"]], ["Findings and actions", "", "textarea", "Document observed findings and who was notified.", true], ["Next reassessment time", "09:27", "time"]])],
+    actions: [act("Record reassessment", "n-ed", "Reassessment submitted to the emergency team."), act("Open emergency access", "s-emergency")]
+  });
+  screen("n-ward", "nurse", "Inpatient", "Ward board", "board", {
+    actions: [act("Admission requests", "r-admit"), act("Handoffs", "n-handoffs")],
+    lanes: [
+      ["Demo Ward", [["D01", "Occupied", "good", "Elias Mensah · H-004208", "n-patient"], ["D02", "Cleaning", "warn", "Awaiting turnover", "n-bed"]]],
+      ["Demo Step-down Ward", [["S01", "Reserved", "violet", "Pending transfer", "n-transfer-decision"], ["S02", "Available", "info", "Ready for assignment"]]]
+    ]
+  });
+  screen("n-bed", "nurse", "Inpatient", "Mark bed ready", "record", {
+    subtitle: "Demo Ward · D01",
+    factsTitle: "Bed status", facts: [["State", "Cleaning"], ["Ward", "Demo Ward"]],
+    actions: [act("Mark bed ready", "n-ward", "Cleaning confirmed. The bed is available."), act("Back to ward board", "n-ward")]
+  });
+  screen("n-transfer", "nurse", "Inpatient", "Accept arrival", "form", {
+    patient: "elias", subtitle: "VIS-256 · Demo Ward · D01 reserved",
+    sections: [section("Patient identity", [["Confirm MRN", "", "text", "", true], ["Confirm date of birth", "", "date", "", true]])],
+    actions: [act("Accept arrival", "n-patient", "Arrival recorded and bed occupied."), act("Back to ward board", "n-ward")]
+  });
+  screen("n-transfer-offer", "nurse", "Inpatient", "Propose transfer", "form", {
+    patient: "elias", subtitle: "Current bed · Demo Ward D01 · Current nurse Noah Adeyemi",
+    sections: [section("Destination and handoff", [["Choose available bed", ["S01 · Demo Step-down Ward"]],
+      ["Receiving nurse", ["Amina Dube"]], ["Transfer reason", "", "textarea", "", true]])],
+    actions: [act("Reserve destination and send", "n-handoffs", "Destination reserved. The original bed and nursing custody stay in place."), act("Back to admission", "n-patient")]
+  });
+  screen("n-transfer-decision", "nurse", "Inpatient", "Accept transfer", "form", {
+    patient: "elias", subtitle: "Demo Ward D01 → Demo Step-down Ward S01",
+    sections: [section("Receiving nurse", [["Receiving nurse", "Amina Dube", "read"],
+      ["Confirm MRN", "", "text", "", true], ["Confirm date of birth", "", "date", "", true]])],
+    actions: [act("Accept transfer", "n-patient", "Destination occupied. The former bed is now cleaning."),
+      act("View pending handoffs", "n-handoffs")],
+    aside: [panel("Decline or cancel", [value("Record a reason", "The destination becomes available and the current nurse keeps custody.")])]
+  });
+  screen("n-patient", "nurse", "Inpatient", "Ward and custody", "record", {
+    patient: "elias", tabs: wardTabs, subtitle: "VIS-256 · Active inpatient admission",
+    actions: [act("Propose transfer", "n-transfer-offer"), act("Send shift handoff", "n-handoff"), act("Open clinical chart", "n-vitals")],
+    factsTitle: "Current placement", facts: [["Ward and bed", "Demo Ward · D01"], ["Responsible nurse", "Noah Adeyemi"], ["Admitted", "4 Dec · 09:18"]],
+    timeline: [["Admission received", "09:18", "Patient identity and reserved bed confirmed"], ["Care task created", "09:24", "Bedside follow-up", "n-tasks"]],
+    aside: [panel("Admission actions", [to("Care tasks", "n-tasks"), to("Confirm departure", "n-discharge"), to("Claim nursing custody", "n-custody-claim")])]
+  });
+  screen("n-vitals", "nurse", "Inpatient", "Record observations", "form", {
+    patient: "elias", tabs: wardTabs,
+    sections: [section("Bedside observations", [["Observed at", "09:00", "time", "", true], ["Blood pressure (mmHg)", "122/76"], ["Pulse (beats/min)", "72", "number"], ["Respiration (breaths/min)", "16", "number"], ["Temperature (°C)", "36.7", "number"], ["SpO₂ (%)", "98", "number"], ["Weight (kg)", "72", "number"], ["Source / measurement context", "Bedside device · seated", "textarea"]])],
+    actions: [act("Save observations", "n-vital-trend", "Observations recorded with units and collection time."), act("Back to patient", "n-patient")]
+  });
+  screen("n-vital-trend", "nurse", "Inpatient", "Observation history", "record", {
+    patient: "elias", tabs: wardTabs,
+    actions: [act("Record observations", "n-vitals")],
+    tables: [table("Recorded observations", ["Collected", "Blood pressure", "Pulse", "Temperature", "Source"], [
+      ["4 Dec · 09:00", "122/76 mmHg", "72 beats/min", "36.7 °C", "Bedside"],
+      ["4 Dec · 08:55", "124/78 mmHg", "74 beats/min", "36.8 °C", "Bedside"],
+      ["4 Dec · 08:22", "122/77 mmHg", "76 beats/min", "36.8 °C", "Emergency"]
+    ])]
+  });
+  screen("n-tasks", "nurse", "Inpatient", "Admission care tasks", "worklist", {
+    patient: "elias", tabs: wardTabs,
+    actions: [act("New care task", "n-task-new")],
+    tables: [table("Assigned care", ["Task", "Owner", "Priority", "Due", "Status"], [
+      [to("Review outstanding results", "n-task-detail"), "Dr. Lena Ortiz", badge("Priority", "warn"), "10:30", badge("Assigned", "info")],
+      [to("Review bedside follow-up", "n-task-detail"), "Amina Dube", badge("Routine"), "11:00", badge("In progress", "violet")]
+    ], { state: [4, "Task status"] })]
+  });
+  screen("n-task-new", "nurse", "Inpatient", "New care task", "form", {
+    patient: "elias",
+    sections: [section("Task assignment", [["Task", "", "text", "", true], ["Task owner", ["Amina Dube", "Dr. Lena Ortiz"]],
+      ["Priority", ["Routine", "Priority", "Urgent"]], ["Due time (Africa/Nairobi)", "", "datetime-local"]])],
+    actions: [act("Create task", "n-tasks", "Task recorded for the selected owner."), act("Back to care tasks", "n-tasks")]
+  });
+  screen("n-task-detail", "nurse", "Inpatient", "Review bedside follow-up", "record", {
+    patient: "elias", subtitle: "In progress · Routine · Due 11:00",
+    factsTitle: "Assignment", facts: [["Owner", "Amina Dube"], ["Created by", "Noah Adeyemi"], ["Due", "4 Dec · 11:00"]],
+    timeline: [["Reassigned", "10:15", "Noah Adeyemi → Amina Dube"], ["Started", "10:02", "Noah Adeyemi"]],
+    actions: [act("Complete task", "n-tasks", "Task completed."), act("Open admission", "n-patient")]
+  });
+  screen("n-note", "nurse", "Inpatient", "Nursing note and care plan", "form", {
+    patient: "elias", tabs: wardTabs,
+    sections: [section("Assessment and care", [["Note type", ["Assessment", "Intervention", "Intake and output", "Care plan update"]], ["Effective time", "09:14", "time"], ["Findings and response", "", "textarea", "", true], ["Follow-up task / owner", "East Ward nursing"], ["Next review", "10:00", "time"]])],
+    actions: [act("Sign nursing note", "n-patient", "Signed note added to the encounter."), act("Save draft", null, "Nursing draft saved in this preview.")]
+  });
+  screen("n-specimens", "nurse", "Coordination", "Specimens on a signed lab order", "worklist", {
+    patient: "maya", subtitle: "Clinical EHR · Orders & prescriptions",
+    tables: [table("Specimen custody", ["Order", "Label", "Specimen type", "State", "Next action"], [
+      [value("Training laboratory test", "OP-3148"), "SP-4461", "Training sample", badge("Rejected", "warn"), to("Recollect", "n-recollect")],
+      [value("Training laboratory test", "OP-3148"), "SP-4462", "Training sample", badge("Collected", "info"), to("View custody", "n-specimen-handoff")]
+    ], { state: [3, "State"] })],
+    actions: [act("Collect specimen", "n-collect")]
+  });
+  screen("n-collect", "nurse", "Coordination", "Collect specimen", "form", {
+    patient: "maya", subtitle: "Training laboratory test · Compare two patient identifiers",
+    sections: [section("Specimen identity", [["Confirm MRN", "", "text", "", true], ["Confirm date of birth", "", "date", "", true], ["Specimen label", "", "text", "", true], ["Specimen type", "", "text", "", true]])],
+    actions: [act("Record collection", "n-specimen-handoff", "Collection and label linked to the signed order."), act("Back to specimens", "n-specimens")]
+  });
+  screen("n-specimen-handoff", "nurse", "Coordination", "Specimen custody", "record", {
+    patient: "maya", subtitle: "SP-4462 · Training laboratory test · Awaiting receipt",
+    actions: [act("View Laboratory receipt", "lab-receive"), act("Back to specimens", "n-specimens")],
+    factsTitle: "Custody record", facts: [["Collector", "Noah Adeyemi"], ["Collected", "09:38"], ["Label", "SP-4462"], ["Destination", "Main campus lab"]]
+  });
+  screen("n-recollect", "nurse", "Coordination", "Recollect specimen", "form", {
+    patient: "maya", subtitle: "Training laboratory test · Prior specimen rejected",
+    alert: ["warn", "Lab rejected the prior specimen", "Rejection reason recorded by the lab."],
+    sections: [section("Replacement", [["Prior specimen", "SP-4461 · Rejected", "read"], ["Confirm MRN", "", "text", "", true], ["Confirm date of birth", "", "date", "", true], ["Specimen label", "", "text", "", true], ["Specimen type", "Training sample", "text", "", true]])],
+    actions: [act("Record collection", "n-specimens", "Replacement linked to the rejected specimen."), act("Back to specimens", "n-specimens")]
+  });
+  screen("n-emar", "nurse", "Inpatient", "Medication administration record", "emar", {
+    patient: "elias", tabs: wardTabs, subtitle: "Friday, 4 December · Day shift · Current signed orders",
+    actions: [act("Scan next due dose", "n-admin"), act("View exception", "n-dose-exception")],
+    alert: ["info", "Confirm at the bedside", "Scan the patient wristband and medication. Review the current order before recording an outcome."],
+    tables: [table("Dose schedule", ["Medication / instructions", "07:00", "09:30", "12:00", "14:00"], [
+      [value("Ward medicine A", "Example dose · Oral · RX-W120 v2"), badge("Given 07:04", "good"), to("Due · scan", "n-admin"), "—", badge("Scheduled")],
+      [value("Ward medicine B", "Example dose · Oral · RX-W121 v1"), "—", badge("Held", "warn"), badge("Scheduled"), "—"],
+      [value("Ward medicine C", "Stopped at 08:12 · RX-W119 v3"), badge("Given 07:03", "good"), badge("Stopped"), "—", "—"]
+    ])],
+    aside: [panel("Round exceptions", [to("Held at 09:10", "n-dose-exception", "Doctor notified"), to("Downtime reconciliation", "n-reconcile", "Match paper record to scheduled dose")])]
+  });
+  screen("n-admin", "nurse", "Inpatient", "Bedside administration", "scan", {
+    patient: "elias", subtitle: "Ward medicine A · RX-W120 v2 · 09:30 occurrence",
+    alert: ["good", "Patient and product match", "Sample scans matched the current order version. Confirm actual administration before recording."],
+    scan: [["Wristband", "H-004208", "Matched", "good"], ["Product barcode", "DEMO-A · Lot L248", "Matched", "good"]],
+    sections: [section("Document outcome", [["Ordered dose and route", "Example dose · Oral", "read"], ["Actual time", "09:31", "time", "", true], ["Confirm medicine was administered", false, "check", "", true], ["Administration note", "", "textarea"]])],
+    actions: [act("Record given", "n-emar", "Administration recorded once for the 09:30 occurrence."), act("Record exception", "n-dose-exception")]
+  });
+  screen("n-dose-exception", "nurse", "Inpatient", "Medication exception", "form", {
+    patient: "elias", subtitle: "09:30 occurrence · This record requires a reason",
+    alert: ["danger", "Scan mismatch or interrupted dose", "Pause bedside recording. Verify the patient and current order and use the applicable outcome."],
+    sections: [section("Exception details", [["Outcome", ["Hold pending clarification", "Refused", "Omitted", "Document authorized emergency administration"]], ["Reason", "", "textarea", "Capture relevant identity checks and protocol reference.", true], ["Responsible clinician", "Dr. Lena Ortiz"], ["Second checker where required", ""], ["Actual event time", "09:31", "time"]])],
+    actions: [act("Record exception and notify", "n-emar", "Medication exception recorded and routed for review."), act("Retry scan", "n-admin")]
+  });
+  screen("n-handoffs", "nurse", "Coordination", "Handoffs", "worklist", {
+    tables: [table("Pending transfers and shift handoffs", ["Patient", "Direction", "Type", "Nurses", "Sent"], [
+      [to("Elias Mensah", "n-transfer-decision", "H-004208"), badge("Incoming", "info"), "Transfer", "Noah Adeyemi → Amina Dube", "09:38"],
+      [to("Noemi Diaz", "n-handoff-accept", "H-008621"), badge("Outgoing"), "Shift handoff", "Amina Dube → Leila Njoroge", "10:10"]
+    ])]
+  });
+  screen("n-handoff", "nurse", "Coordination", "Send shift handoff", "form", {
+    patient: "elias", tabs: wardTabs,
+    sections: [section("Situation and next actions", [["Receiving nurse", ["Leila Njoroge", "Amina Dube"]],
+      ["Current situation", "", "textarea", "", true], ["Next actions", "", "textarea", "", true]])],
+    actions: [act("Send to receiving nurse", "n-handoffs", "Current custody stays with the sending nurse until acceptance."), act("Open care tasks", "n-tasks")]
+  });
+  screen("n-handoff-accept", "nurse", "Coordination", "Accept shift handoff", "form", {
+    patient: "elias", subtitle: "Amina Dube → Leila Njoroge",
+    sections: [section("Patient and responsibility", [["Current situation", "Review the current ward documentation.", "read"],
+      ["Next actions", "Review the open ward follow-up tasks.", "read"], ["Confirm MRN", "", "text", "", true],
+      ["Confirm date of birth", "", "date", "", true]])],
+    actions: [act("Accept shift handoff", "n-patient", "Custody and the sender’s active tasks moved to the receiver."), act("Back to handoffs", "n-handoffs")]
+  });
+  screen("n-custody-claim", "nurse", "Coordination", "Claim nursing custody", "form", {
+    patient: "elias", subtitle: "The previous assigned nurse is unavailable.",
+    sections: [section("Custody recovery", [["Confirm MRN", "", "text", "", true], ["Confirm date of birth", "", "date", "", true],
+      ["Custody reason", "", "textarea", "", true]])],
+    actions: [act("Claim nursing custody", "n-patient", "Custody recorded and outstanding nursing tasks reassigned."), act("Back to admission", "n-patient")]
+  });
+  screen("n-discharge", "nurse", "Inpatient", "Confirm departure", "form", {
+    patient: "elias", subtitle: "Signed discharge plan · Responsible nurse",
+    sections: [section("Departure record", [["Confirm MRN", "", "text", "", true], ["Confirm date of birth", "", "date", "", true],
+      ["Departure record", "", "textarea", "Record relevant preparation, transport and follow-up information.", true]])],
+    actions: [act("Confirm departure", "n-ward", "Departure recorded. The bed is marked for cleaning."), act("Back to admission", "n-patient")]
+  });
+  screen("n-procedure", "nurse", "Inpatient", "Procedure preparation", "form", {
+    patient: "elias", subtitle: "Procedure request PR-142 · Assigned preparation task",
+    sections: [section("Pre-procedure verification", [["Patient and matching procedure verified", false, "check", "", true], ["Consent record reviewed", false, "check", "", true], ["Preparation instructions confirmed", false, "check", "", true], ["Safety checklist notes", "", "textarea", "Escalate a discrepancy to the procedural team."]])],
+    actions: [act("Record preparation", "n-tasks", "Preparation outcome recorded."), act("Back to tasks", "n-tasks")]
+  });
+  screen("n-reconcile", "nurse", "Coordination", "Downtime reconciliation", "form", {
+    patient: "elias", subtitle: "Recovery session DT-025 · Authorized clinical entry",
+    alert: ["warn", "Match paper entries to existing events", "Verify patient identifiers and occurrence before posting. Preserve original time and performer."],
+    sections: [section("Recovery entry", [["Downtime item ID", "DT-025-018", "text", "", true], ["Original event", ["Medication administration", "Observation", "Specimen collection"]], ["Recorded by", "Noah Adeyemi"], ["Original time", "09:31", "time"], ["Existing electronic event reviewed", false, "check", "", true], ["Reconciliation evidence", "", "textarea", "", true]])],
+    actions: [act("Submit reconciled entry", "n-emar", "Downtime record reconciled with original attribution."), act("Review recovery status", "s-sync")]
+  });
+
+  // Doctor screens
+  screen("d-home", "doctor", "Clinical work", "Clinical worklist", "worklist", {
+    subtitle: "Friday, 4 December · General medicine · Dr. Lena Ortiz",
+    actions: [act("Find patient", "d-search"), act("Results inbox", "d-result-inbox")],
+    metrics: [["Ready for consult", "5", "Assigned clinics"], ["Open encounters", "3", "In progress"], ["Critical result", "1", "Acknowledgment due", "danger"], ["Ward patients", "6", "Assigned team"]],
+    tables: [table("Consult queue", ["Time", "Patient", "Location", "Priority", "Status", "Next action"], [
+      ["09:00", to("Maya Patel", "d-chart", "H-007431 · OP-3148"), "Clinic 3", badge("Routine"), badge("Ready", "good"), to("Start visit", "d-encounter")],
+      ["09:10", value("Tariq Okeke", "H-006182"), "Clinic 3", badge("Urgent", "warn"), badge("Triage", "violet"), "—"],
+      ["09:20", value("Anika Rao", "H-008015"), "Follow-up", badge("Routine"), badge("Booked"), "—"]
+    ], { search: "Patient, MRN or encounter", state: [4, "Status"] })],
+    aside: [panel("Needs review", [to("Corrected critical result", "d-result", "LAB-730 · Review due at 10:15"), to("Pharmacy question", "d-clarify", "RX-821 v1 · Awaiting response"), to("Admission request", "d-admit", "East Ward · Elias Mensah")])]
+  });
+  screen("d-search", "doctor", "Clinical work", "Find patient chart", "worklist", {
+    subtitle: "Search assigned patients and authorized care relationships.",
+    tables: [table("Authorized patients", ["Patient", "MRN", "Date of birth", "Care context"], [
+      [to("Maya Patel", "d-chart"), "H-007431", "18 Mar 1987", badge("Current encounter", "good")],
+      [to("Elias Mensah", "d-round"), "H-004208", "09 Feb 1964", badge("Assigned inpatient", "info")]
+    ], { search: "Patient name or MRN" })],
+    aside: [panel("Emergency access", [to("Request temporary access", "s-emergency", "Available to authorized clinicians")])]
+  });
+  screen("d-chart", "doctor", "Patient chart", "Chart overview", "record", {
+    patient: "maya", tabs: chartTabs, subtitle: "Longitudinal record · Current visit OP-3148",
+    actions: [act("Continue encounter", "d-encounter"), act("Place order", "d-orders")],
+    alert: ["warn", "Allergy on file", "Confirm documented reaction and verification status before signing orders."],
+    factsTitle: "Clinical summary", facts: [["Visit", "General medicine · Clinic 3"], ["Care team", "Dr. Lena Ortiz"], ["Last triage", "4 Dec · 09:08"], ["Open results", "1 needs acknowledgment"], ["Active medicines", "1 order under review"], ["Follow-up", "Within assigned care team"]],
+    timeline: [["Triage completed", "4 Dec · 09:08", "Observations and presenting concern recorded"], ["Encounter opened", "4 Dec · 08:58", "Checked in to general medicine"], ["Prior visit summary", "25 Oct", "Released consultation summary", "d-history"]],
+    aside: [panel("Safety and history", [to("Allergies", "d-allergies", "One active entry"), to("Problems", "d-problems", "Confirm current status"), to("Documents", "d-docs", "Summary and referral attachments")])]
+  });
+  screen("d-history", "doctor", "Patient chart", "History and timeline", "record", {
+    patient: "maya", tabs: chartTabs,
+    timeline: [["Current outpatient encounter", "4 Dec 2026", "General medicine · OP-3148", "d-encounter"], ["Medication review", "25 Oct 2026", "Patient-reported list reconciled", "d-meds"], ["Consultation summary", "25 Oct 2026", "Signed · released to patient", "d-docs"], ["Care plan created", "12 Aug 2026", "General medicine follow-up"]],
+    actions: [act("Open documents", "d-docs")]
+  });
+  screen("d-encounter", "doctor", "Patient chart", "Outpatient encounter", "form", {
+    patient: "maya", tabs: chartTabs, subtitle: "OP-3148 · Draft consultation note",
+    sections: [
+      section("Assessment", [["Presenting concern", "Follow-up after recent symptoms", "textarea", "", true], ["History and exam", "", "textarea"], ["Problem / diagnosis", "Select an approved clinical concept"], ["Clinical impression", "", "textarea", "", true]]),
+      section("Plan and disposition", [["Plan", "", "textarea", "", true], ["Disposition", ["Outpatient follow-up", "Admission requested", "Referral", "Emergency transfer"]], ["Follow-up owner", "Dr. Lena Ortiz"]])
+    ],
+    actions: [act("Review and sign note", "d-sign"), act("Add orders", "d-orders"), act("Save draft", null, "Consultation draft saved in this preview.")],
+    aside: [panel("Triage at 09:08", [value("116/74 mmHg", "Blood pressure"), value("78 beats/min", "Pulse"), value("36.8 °C", "Temperature")]), panel("Related actions", [to("Review allergies", "d-allergies"), to("Create referral", "d-referral")])]
+  });
+  screen("d-allergies", "doctor", "Patient chart", "Allergies and intolerance", "form", {
+    patient: "maya", tabs: chartTabs, subtitle: "Distinguish confirmed, reported and unable-to-assess history.",
+    sections: [section("Review allergy entry", [["Substance", "Sample allergen A"], ["Verification status", ["Patient reported", "Confirmed", "Refuted", "Unable to assess"]], ["Reaction description", "Rash reported previously", "textarea"], ["Severity", ["Unknown", "Mild", "Moderate", "Severe"]], ["Source or amendment reason", "", "textarea", "", true]])],
+    actions: [act("Save allergy review", "d-chart", "Allergy review attributed to the clinician."), act("Back to chart", "d-chart")]
+  });
+  screen("d-problems", "doctor", "Patient chart", "Problem list", "form", {
+    patient: "maya", tabs: chartTabs,
+    sections: [section("Problem entry", [["Clinical term", "Follow-up assessment"], ["Coding system", ["Approved clinical terminology", "Local mapped term"]], ["Status", ["Active", "Resolved", "Entered in error"]], ["Onset date", "2026-10-25", "date"], ["Evidence or amendment reason", "", "textarea"]])],
+    actions: [act("Save problem", "d-chart", "Problem record updated with provenance.")]
+  });
+  screen("d-orders", "doctor", "Patient chart", "Orders and fulfillment", "worklist", {
+    patient: "maya", tabs: chartTabs,
+    actions: [act("Order lab test", "d-lab"), act("Order imaging", "d-imaging"), act("Prescribe medication", "d-rx")],
+    tables: [table("Requests for this encounter", ["Order", "Type", "Destination", "State", "Next action"], [
+      [value("LAB-730", "Sample lab panel"), "Lab", "Main campus lab", badge("Report final", "info"), to("Review result", "d-result")],
+      [value("RX-821", "Example outpatient product"), "Medication", "Main pharmacy", badge("Clarification", "warn"), to("Respond", "d-clarify")],
+      [value("IMG-419", "Sample imaging study"), "Imaging", "Radiology", badge("Draft"), to("Continue", "d-imaging")]
+    ], { state: [3, "Order state"] })],
+    aside: [panel("Care requests", [to("Procedure request", "d-procedure"), to("Referral", "d-referral"), to("Compare and amend", "d-amend")])]
+  });
+  screen("d-lab", "doctor", "Order entry", "Order laboratory test", "form", {
+    patient: "maya",
+    sections: [section("Test selection", [["Test", ["Sample lab panel", "Sample follow-up test"]], ["Priority", ["Routine", "Urgent"]], ["Specimen", ["Blood sample", "Other per order catalog"]], ["Collection location", ["Main campus collection", "Ward collection", "External collection"]], ["Reason for request", "", "textarea", "", true], ["Follow-up owner", "Dr. Lena Ortiz", "text", "", true]])],
+    actions: [act("Review lab order", "d-sign-orders"), act("Return to orders", "d-orders")]
+  });
+  screen("d-imaging", "doctor", "Order entry", "Order imaging study", "form", {
+    patient: "maya",
+    sections: [section("Study request", [["Study", ["Sample imaging study", "Sample follow-up imaging"]], ["Site / laterality if applicable", ""], ["Priority", ["Routine", "Urgent"]], ["Clinical question", "", "textarea", "", true], ["Safety checklist verified for selected study", false, "check", "", true], ["Responsible clinician", "Dr. Lena Ortiz"]])],
+    actions: [act("Review imaging order", "d-sign-orders"), act("Return to orders", "d-orders")]
+  });
+  screen("d-rx", "doctor", "Order entry", "Prescribe medication", "form", {
+    patient: "maya", subtitle: "Formulary order · Draft",
+    alert: ["warn", "Review allergy and medication context", "Confirm the drug, dose, units and patient factors before signing."],
+    sections: [
+      section("Medication and directions", [["Formulary product", ["Sample outpatient product A", "Sample outpatient product B"]], ["Form and strength", "Sample tablet · Example strength", "read"], ["Dose", "", "text", "Use the structured dose and unit for the chosen item.", true], ["Dose unit", ["Select approved unit", "Example dose unit"]], ["Route", ["Oral", "Select from approved routes"]], ["Frequency", ["Select schedule", "Configured schedule"]], ["Duration", ""], ["Quantity and unit", ""], ["Indication", ""], ["Patient directions", "", "textarea"]]),
+      section("Fulfillment", [["Pharmacy", ["Main campus pharmacy", "Approved external pharmacy"]], ["Start date", "2026-12-04", "date"]])
+    ],
+    actions: [act("Review prescription", "d-sign-orders"), act("Save draft", null, "Prescription draft saved in this preview.")],
+    aside: [panel("Clinical context", [to("Allergy on file", "d-allergies", "Review substance and reaction"), to("Current medicines", "d-meds", "Review documented and patient-reported items")])]
+  });
+  screen("d-sign-orders", "doctor", "Order entry", "Review and sign orders", "form", {
+    patient: "maya", subtitle: "Confirm order destination and current patient context.",
+    sections: [section("Signing review", [["Order and version", "Sample lab panel · draft v1", "read"], ["Priority / destination", "Routine · Main campus lab", "read"], ["Result follow-up owner", "Dr. Lena Ortiz", "read"], ["Reviewed patient identifiers, order and any alerts", false, "check", "", true], ["Required override reason if applicable", "", "textarea"]])],
+    actions: [act("Sign and send order", "d-orders", "Signed order routed to its fulfillment worklist."), act("Back to orders", "d-orders")]
+  });
+  screen("d-result-inbox", "doctor", "Clinical work", "Results inbox", "worklist", {
+    subtitle: "Released results and open follow-ups for the active facility",
+    tables: [table("Released diagnostic results", ["Result", "Patient", "Review", "Released"], [
+      [to("Training laboratory test · v2", "d-result"), value("Maya Patel", "H-007431 · OP-3148"), badge("Critical · Awaiting acknowledgement", "danger"), "4 Dec · 10:02"],
+      [to("Training imaging exam · v1", "d-imaging-report"), value("Maya Patel", "H-007431 · OP-3148"), badge("Awaiting acknowledgement", "info"), "4 Dec · 09:53"],
+      [to("Training laboratory test · v1", "d-followup-close", "Superseded"), value("Elias Mensah", "H-004208"), badge("Follow-up open", "warn"), "3 Dec · 14:00"]
+    ], { search: "Name, MRN, visit number, or test", state: [2, "Review state"] })]
+  });
+  screen("d-patient-results", "doctor", "Patient chart", "Patient results", "worklist", {
+    patient: "maya", tabs: chartTabs,
+    tables: [table("Diagnostic reports", ["Report", "Collected", "State", "Review"], [
+      [to("LAB-730 · Sample lab panel", "d-result", "Accession AC-730"), "4 Dec · 09:38", badge("Corrected v2", "warn"), badge("Pending", "danger")],
+      [value("LAB-657 · Prior sample", "Accession AC-657"), "25 Oct · 10:20", badge("Final", "good"), badge("Reviewed", "good")],
+      [to("IMG-320 · Prior imaging report", "d-imaging-report"), "25 Oct · 11:40", badge("Final", "good"), badge("Reviewed", "good")]
+    ])]
+  });
+  screen("d-imaging-report", "doctor", "Patient chart", "Imaging report", "record", {
+    patient: "maya", tabs: chartTabs, subtitle: "Training imaging exam · v1 · Signed 09:53",
+    factsTitle: "Study details", facts: [["Accession", "RAD-320"], ["Modality", "Training modality"], ["Study reference", "DEMO-STUDY-320"], ["Signed by", "Sam Okafor"]],
+    list: panel("Report", [value("Findings", "Synthetic findings from the performed study."), value("Impression", "Example impression for training.")]),
+    actions: [act("Acknowledge result", "d-followup"), act("Back to results", "d-patient-results")]
+  });
+  screen("d-result", "doctor", "Clinical work", "Review diagnostic result", "record", {
+    patient: "maya", tabs: chartTabs, subtitle: "Training laboratory test · SP-4462 · Verified v2",
+    alert: ["danger", "Critical result", "Awaiting acknowledgement by an authorized doctor at this facility."],
+    factsTitle: "Source and change history",
+    facts: [["Specimen", "SP-4462 · Training sample"], ["Verified by", "Emre Ali"], ["Prior release", "v1 · Superseded"], ["Correction reason", "Source correction"]],
+    tables: [table("Verified result", ["Observation", "Reported value", "Reference", "Source flag"], [
+      ["Training observation", "Example value · demo units", "—", badge("Critical high", "danger")]
+    ])],
+    actions: [act("Acknowledge result", "d-followup"), act("Back to results", "d-result-inbox")],
+    aside: [panel("Previous released versions", [to("Verified v1 · Follow-up open", "d-followup-close", "Earlier plans remain available through closure.")])]
+  });
+  screen("d-followup", "doctor", "Clinical work", "Acknowledge diagnostic result", "form", {
+    patient: "maya", subtitle: "Current release · Acknowledging doctor is recorded",
+    sections: [section("Acknowledgement", [["Release being reviewed", "Current verified or signed version", "read"], ["Follow-up plan (optional)", "", "textarea", "Entering a plan assigns follow-up to your account."]])],
+    actions: [act("Acknowledge result", "d-result-inbox", "Acknowledgement recorded."), act("Back to results", "d-patient-results")],
+    aside: [panel("Follow-up", [to("Close open follow-up", "d-followup-close", "Record a completed outcome.")])]
+  });
+  screen("d-followup-close", "doctor", "Clinical work", "Close result follow-up", "form", {
+    patient: "maya", subtitle: "An authorized covering doctor can record closure",
+    sections: [section("Follow-up", [["Original plan", "Training follow-up plan on the acknowledged release", "read"], ["Follow-up outcome", "", "textarea", "", true]])],
+    actions: [act("Close follow-up", "d-result-inbox", "Outcome and closing doctor recorded."), act("Return to results", "d-patient-results")]
+  });
+  screen("d-meds", "doctor", "Patient chart", "Medication list", "worklist", {
+    patient: "maya", tabs: chartTabs, subtitle: "Current orders and reconciled medication history",
+    actions: [act("New prescription", "d-rx"), act("Review amendment", "d-amend")],
+    tables: [table("Medication records", ["Medication", "Source", "Status", "Action"], [
+      [value("Sample outpatient product A", "Example directions · RX-821 v1"), "1Dose signed order", badge("Clarification", "warn"), to("Respond", "d-clarify")],
+      [value("Reported home medicine", "Patient-reported history"), "Patient", badge("Reviewed", "good"), "—"]
+    ])]
+  });
+  screen("d-clarify", "doctor", "Clinical work", "Respond to pharmacist", "form", {
+    patient: "maya", subtitle: "RX-821 v1 · Clarification sent by Mira Chen",
+    alert: ["warn", "Pharmacy has paused the affected line", "Question · Confirm the quantity and instructions on the signed order."],
+    sections: [section("Prescriber response", [["Decision", ["Amend and re-sign", "Confirm current order with reason", "Cancel order"]], ["Response", "", "textarea", "", true], ["Current order", "Sample outpatient product A · v1", "read"]])],
+    actions: [act("Review amendment", "d-amend"), act("Back to orders", "d-orders")]
+  });
+  screen("d-ward", "doctor", "Inpatient", "Admissions", "worklist", {
+    tables: [table("Ward stays", ["Patient", "Ward and bed", "Status", "Admitted"], [
+      [to("Elias Mensah", "n-patient", "H-004208 · VIS-256"), "Demo Ward · D01", badge("Admitted", "info"), "4 Dec · 09:18"],
+      [value("Noemi Diaz", "H-008621 · VIS-259"), "Demo Ward · D02", badge("Admitted", "info"), "4 Dec · 09:31"]
+    ], { search: "Name, MRN, visit or ward", state: [2, "Status"] })],
+    actions: [act("Request admission", "d-admit"), act("Sign discharge plan", "d-discharge")]
+  });
+  screen("d-admit", "doctor", "Inpatient", "Request admission", "form", {
+    patient: "elias", subtitle: "VIS-256 · Open clinical visit",
+    sections: [section("Admission request", [["Requested ward", ["Demo Ward", "Demo Step-down Ward"]],
+      ["Admission reason", "", "textarea", "", true]])],
+    actions: [act("Sign admission request", "r-admit", "Signed request is ready for bed reservation."), act("Back to clinical chart", "d-chart")]
+  });
+  screen("d-round", "doctor", "Inpatient", "Ward round note", "form", {
+    patient: "elias", subtitle: "ADM-256 · East Ward · 4 Dec",
+    sections: [section("Progress and plan", [["Interval events", "Receiving handoff and observations reviewed.", "textarea"], ["Assessment", "", "textarea", "", true], ["Plan and pending investigations", "", "textarea", "", true], ["Disposition", ["Continue inpatient care", "Request transfer", "Prepare discharge"]]])],
+    actions: [act("Sign progress note", "d-ward", "Ward progress note signed."), act("Reconcile medicines", "d-reconcile")],
+    aside: [panel("Inpatient actions", [to("Discharge summary", "d-discharge"), value("Pending lab", "Follow-up task assigned"), value("Bed", "East Ward E04")])]
+  });
+  screen("d-reconcile", "doctor", "Inpatient", "Medication reconciliation", "compare", {
+    patient: "elias", subtitle: "Review pre-admission, current and discharge medications.",
+    compare: [
+      ["Prior and current", [["Home history", "Reported home item · source recorded"], ["Inpatient orders", "Ward medicine A · RX-W120 v2"], ["Stopped items", "Ward medicine C · RX-W119 v3"]]],
+      ["Discharge plan", [["Continue", "Reviewed home item"], ["Stop", "Ward-only items"], ["New or changed", "Review any signed discharge orders"], ["Education", "Patient instructions to confirm"]]]
+    ],
+    actions: [act("Confirm reconciliation", "d-discharge", "Medication reconciliation documented."), act("Return to round", "d-round")]
+  });
+  screen("d-discharge", "doctor", "Inpatient", "Sign discharge plan", "form", {
+    patient: "elias", subtitle: "VIS-256 · Active admission",
+    sections: [section("Summary and follow-up", [["Discharge summary", "", "textarea", "", true],
+      ["Follow-up plan", "", "textarea", "", true]])],
+    actions: [act("Sign discharge plan", "n-discharge", "The responsible nurse can now record departure."),
+      act("Back to admission", "n-patient")],
+    aside: [panel("Change a signed plan", [to("Withdraw discharge plan", "d-discharge-withdraw")])]
+  });
+  screen("d-discharge-withdraw", "doctor", "Inpatient", "Withdraw discharge plan", "form", {
+    patient: "elias", subtitle: "The signed plan remains in admission history.",
+    sections: [section("Withdrawal", [["Withdrawal reason", "", "textarea", "", true]])],
+    actions: [act("Withdraw discharge plan", "d-discharge", "A replacement plan can now be signed."), act("Back to admission", "n-patient")]
+  });
+  screen("d-referral", "doctor", "Clinical work", "Referral and follow-up", "form", {
+    patient: "maya", subtitle: "Send a request and track recipient acceptance.",
+    sections: [section("Referral request", [["Receiving service", ["Specialty clinic", "External hospital", "Community follow-up"]], ["Urgency", ["Routine", "Urgent"]], ["Clinical question and summary", "", "textarea", "", true], ["Due by", "2026-12-11", "date"], ["Follow-up owner", "Dr. Lena Ortiz"], ["Approved document references", "Visit summary"]])],
+    actions: [act("Sign and send referral", "d-referral-status", "Referral sent for receiving service acceptance."), act("Back to chart", "d-chart")]
+  });
+  screen("d-referral-status", "doctor", "Clinical work", "Referral status", "record", {
+    patient: "maya", subtitle: "REF-904 · Specialty clinic",
+    factsTitle: "Current responsibility", facts: [["Status", "Awaiting acceptance"], ["Due", "11 Dec"], ["Sending owner", "Dr. Lena Ortiz"], ["Receiving service", "Specialty clinic"]],
+    actions: [act("Review referral request", "d-referral"), act("Return to worklist", "d-home")],
+    timeline: [["Referral sent", "4 Dec · 10:23", "Approved summary attached"], ["Delivery acknowledged", "4 Dec · 10:24", "Acceptance remains pending"]]
+  });
+  screen("d-procedure", "doctor", "Order entry", "Procedure request and record", "form", {
+    patient: "maya",
+    sections: [section("Procedure", [["Category", ["Request procedure", "Record procedure performed"]], ["Procedure", "Select site-approved procedure"], ["Site and laterality", ""], ["Indication or outcome", "", "textarea", "", true], ["Consent and safety checklist reviewed", false, "check", "", true], ["Responsible clinician", "Dr. Lena Ortiz"]])],
+    actions: [act("Review and sign", "d-sign-orders"), act("Back to orders", "d-orders")]
+  });
+  screen("d-sign", "doctor", "Patient chart", "Review and sign encounter", "form", {
+    patient: "maya", subtitle: "OP-3148 · Review before locking this note version",
+    sections: [section("Signature review", [["Version", "Consultation note draft v1", "read"], ["Responsible signer", "Dr. Lena Ortiz", "read"], ["Decision", ["Sign note", "Sign and mark clinically complete"]], ["Patient, assessment and plan reviewed", false, "check", "", true]])],
+    actions: [act("Sign note", "d-chart", "Clinical note signed. Outstanding tasks remain assigned."), act("Return to note", "d-encounter")],
+    aside: [panel("Outstanding work", [to("Result follow-up", "d-result", "Responsible clinician assigned"), to("Orders", "d-orders", "Pharmacy clarification open")])]
+  });
+  screen("d-amend", "doctor", "Patient chart", "Amend signed record", "form", {
+    patient: "maya", subtitle: "Version comparison and new signature",
+    alert: ["info", "Prior signed version stays visible", "The revised version is routed to any affected fulfillment and review worklists."],
+    sections: [section("Amendment", [["Record", ["Prescription RX-821 v1", "Consultation note OP-3148 v1"]], ["Current version", "Signed · Dr. Lena Ortiz", "read"], ["Change type", ["Correct instructions", "Addendum", "Stop order", "Entered in error"]], ["Revised content", "", "textarea", "", true], ["Reason for amendment", "", "textarea", "", true]])],
+    actions: [act("Sign amendment", "d-orders", "New signed version created and affected tasks updated."), act("Return to chart", "d-chart")]
+  });
+  screen("d-docs", "doctor", "Patient chart", "Clinical documents", "record", {
+    patient: "maya", tabs: chartTabs,
+    tables: [table("Documents", ["Document", "Author/source", "Version", "Release"], [
+      [to("Outpatient visit summary", "d-document"), "Dr. Lena Ortiz", "Signed v1", badge("Released", "good")],
+      [value("Referral attachment", "REF-904"), "General medicine", "Signed v1", badge("Care team", "info")]
+    ])],
+    actions: [act("Review signed summary", "d-document")]
+  });
+  screen("d-document", "doctor", "Patient chart", "Signed visit summary", "record", {
+    patient: "maya", tabs: chartTabs, subtitle: "OP-3148 · Signed by Dr. Lena Ortiz",
+    factsTitle: "Document", facts: [["Status", "Signed v1"], ["Signed at", "4 Dec · 10:23"], ["Portal release", "Released under site policy"]],
+    list: panel("Summary", [value("Visit plan", "Follow-up with the clinic. Pending result remains assigned to the care team."), value("Contact", "Use the portal message thread for routine questions.")]),
+    actions: [act("Back to documents", "d-docs"), act("Create amendment", "d-amend")]
+  });
+
+  // Pharmacy screens
+  screen("ph-home", "pharmacist", "Verification", "Prescription queue", "worklist", {
+    subtitle: "Main campus pharmacy · Friday, 4 December",
+    actions: [act("Open stock", "ph-stock"), act("Ward supply", "ph-ward")],
+    metrics: [["Needs verification", "8", "Outpatient and ward"], ["Clarification", "2", "Awaiting prescriber", "warn"], ["Ready for pickup", "4", "Recipient check pending"], ["Stock alert", "1", "Review affected lot", "danger"]],
+    tables: [table("Assigned prescriptions", ["Order", "Patient", "Source", "Age", "Status", "Next action"], [
+      [value("RX-821 v2", "Sample outpatient product A"), to("Maya Patel", "ph-verify", "H-007431"), "Clinic 3", "07 min", badge("Needs verification", "info"), to("Review", "ph-verify")],
+      [value("RX-W120 v2", "Ward medicine A"), value("Elias Mensah", "H-004208"), "East Ward", "16 min", badge("Ward issue", "violet"), to("View supply", "ph-ward")],
+      [value("RX-815 v1", "Sample product"), value("Tariq Okeke", "H-006182"), "Clinic 3", "22 min", badge("Clarification", "warn"), "—"]
+    ], { search: "Order, patient or MRN", state: [4, "Fulfillment state"] })],
+    aside: [panel("Safety holds", [to("Lot L240", "ph-recall", "Recall review · allocations blocked"), value("Order changes", "Recheck current version before handover")])]
+  });
+  screen("ph-verify", "pharmacist", "Verification", "Verify prescription", "form", {
+    patient: "maya", subtitle: "RX-821 · Version 2 · Dr. Lena Ortiz",
+    alert: ["warn", "Review allergy context and amended directions", "Version 1 is superseded. Verification is tied to the current signed version."],
+    sections: [
+      section("Signed order", [["Product and strength", "Sample outpatient product A · Example strength", "read"], ["Prescribed instructions", "Example dose · Oral · Signed directions available", "read"], ["Quantity", "2 demo packs", "read"], ["Prescriber", "Dr. Lena Ortiz", "read"]]),
+      section("Pharmacist review", [["Identity, directions, interactions and allergies reviewed", false, "check", "", true], ["Decision", ["Verify current version", "Hold for clarification", "Decline fulfillment"]], ["Review note", "", "textarea"]])
+    ],
+    actions: [act("Verify and select stock", "ph-pick", "Current order version verified."), act("Request clarification", "ph-clarify")],
+    aside: [panel("Medication-relevant context", [value("Allergy on file", "Sample allergen A · patient-reported reaction"), value("Prior review", "v1 clarification closed by signed amendment")])]
+  });
+  screen("ph-clarify", "pharmacist", "Verification", "Request prescription clarification", "form", {
+    patient: "maya", subtitle: "RX-821 · Affected line will be held",
+    sections: [section("Question to prescriber", [["Category", ["Quantity or directions", "Allergy / interaction", "Substitution", "Other"]], ["Clarification needed", "", "textarea", "", true], ["Recipient", "Dr. Lena Ortiz", "read"], ["Priority", ["Routine", "Time-sensitive"]], ["Follow-up owner", "Mira Chen"]])],
+    actions: [act("Send and hold line", "ph-home", "Clarification assigned and affected line held."), act("Back to verification", "ph-verify")]
+  });
+  screen("ph-pick", "pharmacist", "Dispensing", "Pick and scan medication", "scan", {
+    patient: "maya", subtitle: "RX-821 v2 · Verified · 2 demo packs authorized",
+    scan: [["Product barcode", "DEMO-A", "Product matches", "good"], ["Selected lot", "L248 · Expires 30 Apr 2027", "Eligible", "good"]],
+    sections: [section("Stock pick", [["Location", ["Main pharmacy · Shelf A", "Main pharmacy · Shelf B"]], ["Lot", ["L248 · Exp 30 Apr 2027", "L251 · Exp 31 Aug 2027"]], ["Quantity to prepare", "1", "number", "1 of 2 demo packs will remain on the order.", true], ["Allocation reason", ["Earliest eligible expiry", "Policy-authorized exception"]]])],
+    actions: [act("Review dispense", "ph-dispense", "Sample lot and quantity reserved for review."), act("Review stock", "ph-stock")]
+  });
+  screen("ph-dispense", "pharmacist", "Dispensing", "Review partial fill", "record", {
+    patient: "maya", subtitle: "RX-821 v2 · Sample product A",
+    alert: ["info", "One pack will remain on the prescription", "The balance stays available for authorized later fulfillment."],
+    factsTitle: "Preparation", facts: [["Authorized", "2 demo packs"], ["This fill", "1 demo pack"], ["Remaining", "1 demo pack"], ["Lot", "L248"], ["Expiration", "30 Apr 2027"], ["Order version", "Verified v2"]],
+    actions: [act("Proceed to counseling", "ph-counsel"), act("Change picked amount", "ph-pick")]
+  });
+  screen("ph-counsel", "pharmacist", "Dispensing", "Counsel and prepare label", "form", {
+    patient: "maya", subtitle: "RX-821 v2 · Prepared fill",
+    sections: [section("Patient directions and counseling", [["Label directions", "Use verified signed directions", "read"], ["Label language", ["English", "Approved translation"]], ["Counseling outcome", ["Counseled", "Written instructions provided", "Deferred with reason"]], ["Counseling notes or questions", "", "textarea"], ["Label matched to product and patient", false, "check", "", true]])],
+    actions: [act("Review handover", "ph-handover"), act("Back to preparation", "ph-dispense")],
+    aside: [panel("Label preview", [value("Maya Patel · H-007431", "Sample outpatient product A"), value("Signed directions", "Order RX-821 v2 · Lot L248")])]
+  });
+  screen("ph-handover", "pharmacist", "Dispensing", "Confirm medication handover", "form", {
+    patient: "maya", subtitle: "RX-821 v2 · Final check before committing the dispense",
+    sections: [section("Handover checks", [["Recipient", ["Patient", "Verified authorized recipient"]], ["Dose directions / label", "Verified signed directions · Sample product A", "read"], ["Dispense and lot", "1 demo pack · L248", "read"], ["Recipient and two patient identifiers checked", false, "check", "", true], ["Product, quantity, lot and expiry checked", false, "check", "", true], ["Signature or collection reference", "Pickup at main pharmacy"]])],
+    actions: [act("Record handover", "ph-history", "Partial dispense committed. One demo pack remains."), act("Back to review", "ph-dispense")],
+    aside: [panel("Commit status", [value("Order and lot rechecked on confirmation", "Current verification, available quantity and recall status govern the handover.")])]
+  });
+  screen("ph-history", "pharmacist", "Dispensing", "Dispense history", "worklist", {
+    subtitle: "Main campus pharmacy · Trace dispensing and returns",
+    tables: [table("Dispense events", ["Dispense", "Patient", "Product / lot", "Quantity", "State", "Action"], [
+      [to("DSP-4909", "ph-dispense-detail", "RX-821 v2"), "Maya Patel", "Sample product A · L248", "1 pack", badge("Partial fill", "info"), to("View", "ph-dispense-detail")],
+      [value("DSP-4888", "RX-W120 v2"), "Elias Mensah", "Ward medicine A · L248", "1 unit", badge("Ward issue", "violet"), to("Ward supply", "ph-ward")]
+    ], { search: "Dispense, patient or lot", state: [4, "State"] })]
+  });
+  screen("ph-dispense-detail", "pharmacist", "Dispensing", "Dispense DSP-4909", "record", {
+    patient: "maya", subtitle: "Committed 4 Dec · 10:32",
+    factsTitle: "Traceability", facts: [["Order", "RX-821 v2"], ["Product", "Sample outpatient product A"], ["Lot", "L248"], ["Quantity", "1 demo pack"], ["Remaining", "1 demo pack"], ["Verified and handed over by", "Mira Chen"]],
+    actions: [act("Preview label reprint", null, "The committed sample label was selected for reprint."), act("Record return or reversal", "ph-return")],
+    timeline: [["Handover confirmed", "10:32", "Stock movement and dispense committed"], ["Patient counseled", "10:31", "Counseling outcome recorded"]]
+  });
+  screen("ph-return", "pharmacist", "Dispensing", "Return or reverse dispense", "form", {
+    patient: "maya", subtitle: "DSP-4909 · Record stock disposition and any credit",
+    sections: [section("Return details", [["Return quantity", "1", "number", "", true], ["Stock disposition", ["Quarantine", "Eligible restock after inspection", "Disposal"]], ["Reason", "", "textarea", "", true], ["Financial action", ["Review credit eligibility", "Stock disposition only"]], ["Reference", "L248 · DSP-4909", "read"]])],
+    actions: [act("Record return", "ph-history", "Return and stock disposition recorded."), act("Back to dispense", "ph-dispense-detail")]
+  });
+  screen("ph-stock", "pharmacist", "Inventory", "Stock by product and lot", "worklist", {
+    subtitle: "Main pharmacy · Quantity in recorded stock units",
+    actions: [act("Receive stock", "ph-receive"), act("Move stock", "ph-move")],
+    metrics: [["Available lots", "12", "Main pharmacy"], ["Expiry review", "2", "Within configured window", "warn"], ["Quarantined lot", "1", "No allocation", "danger"]],
+    tables: [table("Lot balances", ["Product / lot", "Available", "Reserved", "Expiry", "Status"], [
+      [to("Sample product A · L248", "ph-lot", "Shelf A"), "16 packs", "1 pack", "30 Apr 2027", badge("Available", "good")],
+      [value("Sample product A · L251", "Shelf B"), "12 packs", "0", "31 Aug 2027", badge("Available", "good")],
+      [to("Sample product C · L240", "ph-recall-action", "Quarantine shelf"), "0", "0", "28 Feb 2027", badge("Recalled", "danger")]
+    ], { search: "Product, lot or shelf", state: [4, "Lot state"] })],
+    aside: [panel("Stock controls", [to("Stock count", "ph-count", "Enter physical count"), to("Approval queue", "ph-stock-approval", "Independent review"), to("Recall worklist", "ph-recall", "Lot and handover trace")])]
+  });
+  screen("ph-lot", "pharmacist", "Inventory", "Lot L248", "record", {
+    subtitle: "Sample outpatient product A · Main pharmacy",
+    factsTitle: "Lot record", facts: [["Barcode product ID", "DEMO-A"], ["Expires", "30 Apr 2027"], ["Available", "16 packs"], ["Reserved", "1 pack"], ["Supplier receipt", "RCV-1105"], ["Status", "Available"]],
+    actions: [act("Move stock", "ph-move"), act("Enter count", "ph-count")],
+    tables: [table("Movement ledger", ["Time", "Movement", "Quantity", "Source"], [["10:32", "Dispense", "−1 pack", "DSP-4909"], ["08:18", "Receive", "+18 packs", "RCV-1105"]])]
+  });
+  screen("ph-receive", "pharmacist", "Inventory", "Receive pharmacy stock", "form", {
+    sections: [section("Receipt and lot", [["Supplier receipt / purchase order", "RCV-1105", "text", "", true], ["Product", ["Sample outpatient product A", "Sample product C"]], ["Lot number", "L248", "text", "", true], ["Expiry date", "2027-04-30", "date", "", true], ["Received quantity", "18", "number", "", true], ["Stock unit", ["Pack", "Unit if configured"]], ["Destination", ["Main pharmacy · Shelf A", "Quarantine shelf"]], ["Packaging and expiry checked", false, "check", "", true]])],
+    actions: [act("Post receipt", "ph-stock", "Receipt posted to the lot ledger."), act("Back to stock", "ph-stock")]
+  });
+  screen("ph-move", "pharmacist", "Inventory", "Transfer pharmacy stock", "form", {
+    sections: [section("Movement", [["Product and lot", ["Sample product A · L248", "Sample product A · L251"]], ["Quantity", "2", "number", "", true], ["From", ["Main pharmacy · Shelf A"]], ["To", ["East Ward stock", "Pharmacy overflow"]], ["Custody step", ["Dispatch for receiving confirmation", "Confirm received"]], ["Reason or transfer reference", "Ward replenishment", "textarea", "", true]])],
+    actions: [act("Record transfer", "ph-stock", "Movement recorded with custody status."), act("Cancel", "ph-stock")]
+  });
+  screen("ph-count", "pharmacist", "Inventory", "Stock count and adjustment", "form", {
+    sections: [section("Counted stock", [["Product and lot", ["Sample product A · L248"]], ["Ledger quantity", "17 packs including reserve", "read"], ["Physical count", "16", "number", "", true], ["Reason for variance", "", "textarea", "", true], ["Evidence reference", "Count sheet 4 Dec"]])],
+    actions: [act("Submit variance for review", "ph-stock", "Variance queued for independent review."), act("Back to stock", "ph-stock")]
+  });
+  screen("ph-stock-approval", "pharmacist", "Inventory", "Review stock variance", "form", {
+    subtitle: "Stock approver entitlement · ADJ-ST-44",
+    sections: [section("Variance decision", [["Product and lot", "Sample product A · L248", "read"], ["Variance", "−1 pack · Requested by count operator", "read"], ["Decision", ["Approve adjustment", "Request recount", "Reject"]], ["Reviewer rationale", "", "textarea", "", true]])],
+    actions: [act("Record approval decision", "ph-stock", "Independent stock review recorded.")]
+  });
+  screen("ph-recall", "pharmacist", "Inventory", "Recalls and quarantine", "worklist", {
+    subtitle: "Product and lot traceability · Restricted recall access",
+    tables: [table("Open safety alerts", ["Lot", "Product", "Quarantined", "Follow-up", "State"], [
+      [to("L240", "ph-recall-action"), "Sample product C", "8 packs", "2 prior handovers", badge("Recalled", "danger")],
+      [value("L230", "Quality hold"), "Sample product B", "5 packs", "Receipt review", badge("Quarantined", "warn")]
+    ], { state: [4, "State"] })]
+  });
+  screen("ph-recall-action", "pharmacist", "Inventory", "Recall response · Lot L240", "form", {
+    alert: ["danger", "Lot blocked from allocation", "Quarantine active stock. Review affected locations and prior handovers."],
+    sections: [section("Recall action", [["Product / lot", "Sample product C · L240", "read"], ["Available stock blocked", "8 packs · Main pharmacy", "read"], ["Disposition", ["Keep quarantined", "Record authorized disposal", "Return to supplier"]], ["Responsible pharmacist", "Mira Chen"], ["Reference and follow-up plan", "", "textarea", "", true]])],
+    actions: [act("Record recall action", "ph-recall", "Recall action saved and follow-up work remains assigned.")],
+    aside: [panel("Trace and follow-up", [value("2 prior handovers", "Assigned to recall follow-up queue"), value("0 active reservations", "Allocation block applied")])]
+  });
+  screen("ph-formulary", "pharmacist", "Inventory", "Formulary and product lookup", "worklist", {
+    subtitle: "Site-approved products · Catalog version 2026.12",
+    tables: [table("Products", ["Product", "Mapping", "Stock unit", "State"], [
+      [to("Sample outpatient product A", "ph-formulary-detail"), "DEMO-A", "Pack", badge("Active", "good")],
+      [value("Sample product C"), "DEMO-C", "Pack", badge("Safety review", "warn")]
+    ], { search: "Medication concept, product or code" })]
+  });
+  screen("ph-formulary-detail", "pharmacist", "Inventory", "Formulary product detail", "record", {
+    subtitle: "Sample outpatient product A · Active catalog version",
+    factsTitle: "Product mapping", facts: [["Concept", "Sample medication A"], ["Form / strength", "Sample tablet · Example strength"], ["Product code", "DEMO-A"], ["Stocking unit", "Pack"], ["Substitution group", "Site policy controlled"], ["Catalog version", "2026.12"]],
+    actions: [act("View stock", "ph-stock"), act("Back to formulary", "ph-formulary")]
+  });
+  screen("ph-ward", "pharmacist", "Dispensing", "Ward supply", "worklist", {
+    subtitle: "Verify supply references and track receiving custody.",
+    actions: [act("Record stock transfer", "ph-move")],
+    tables: [table("Ward supply requests", ["Request", "Ward", "Order or stock", "State", "Custody"], [
+      [value("WS-109", "Elias Mensah"), "East Ward", "RX-W120 v2", badge("Issued", "good"), "Nursing accepted"],
+      [value("WS-113", "Replenishment"), "East Ward", "Stock item · L248", badge("Ready", "info"), to("Transfer", "ph-move")]
+    ])]
+  });
+
+  // Patient portal screens
+  screen("p-login", "patient", "Access", "Sign in to your portal", "auth", {
+    subtitle: "Harbor General Hospital",
+    sections: [section("Your account", [["Email or phone", "maya@example.test", "text", "", true], ["Password", "", "password", "", true]])],
+    actions: [act("Sign in", "p-home"), act("Use an invitation", "p-link"), act("Recover access", "p-recover")]
+  });
+  screen("p-link", "patient", "Access", "Link your hospital record", "auth", {
+    subtitle: "Use the invitation and confirm your identity.",
+    sections: [section("Verify your details", [["Invitation code", "", "text", "", true], ["Date of birth", "", "date", "", true], ["Verification channel", ["Verified mobile", "Verified email"]]])],
+    actions: [act("Continue verification", "p-home", "Example identity linkage complete."), act("Get help", "p-help")]
+  });
+  screen("p-recover", "patient", "Access", "Recover portal access", "auth", {
+    subtitle: "Use a verified contact or get assistance from the hospital.",
+    sections: [section("Recovery", [["Email or phone", "", "text", "", true], ["Recovery method", ["Send secure recovery instructions", "Get in-person help"]]])],
+    actions: [act("Continue", "p-login", "If the details match an account, recovery instructions will be sent."), act("Contact support", "p-help")]
+  });
+  screen("p-home", "patient", "Your care", "Your care", "portal-home", {
+    subtitle: "Maya Patel · Harbor General Hospital",
+    hero: ["Next appointment", "General medicine · Dr. Lena Ortiz", "Friday, 4 December at 09:00 · Clinic 3", act("View appointment", "p-appt")],
+    list: panel("Updates for you", [to("Complete pre-check-in", "p-checkin", "Confirm details before your visit"), to("Prior lab report available", "p-result", "Released · 25 October"), to("Review visit reminders", "p-notices", "Manage contact preferences")]),
+    actions: [act("Book a visit", "p-book"), act("See messages", "p-messages")]
+  });
+  screen("p-appointments", "patient", "Visits", "Appointments", "record", {
+    subtitle: "Upcoming and previous visits",
+    actions: [act("Book an appointment", "p-book")],
+    list: panel("Upcoming", [to("General medicine", "p-appt", "Fri, 4 Dec at 09:00 · Confirmed")]),
+    timeline: [["General medicine follow-up", "25 Oct", "Completed at Main campus", "p-visits"]]
+  });
+  screen("p-book", "patient", "Visits", "Book an appointment", "form", {
+    steps: [["Choose service", "Choose time", "Confirm"], 1],
+    sections: [section("Find a visit", [["Service", ["General medicine", "Follow-up clinic"]], ["Hospital location", ["Main campus", "East wing"]], ["Available date", "2026-12-04", "date"], ["Available time", ["09:00 · Dr. Ortiz", "10:20 · Dr. Ortiz", "11:00 · First available"]], ["Access or interpreter needs", "", "textarea"]])],
+    actions: [act("Review appointment", "p-book-review"), act("Back to appointments", "p-appointments")]
+  });
+  screen("p-book-review", "patient", "Visits", "Confirm your appointment", "record", {
+    steps: [["Choose service", "Choose time", "Confirm"], 2],
+    factsTitle: "Booking summary", facts: [["Patient", "Maya Patel"], ["When", "Fri, 4 Dec at 09:00"], ["Service", "General medicine"], ["Where", "Main campus · Clinic 3"]],
+    alert: ["info", "Time held briefly", "Confirm to book this appointment."],
+    actions: [act("Confirm appointment", "p-appt", "Appointment confirmed. Reference APT-4932."), act("Choose a different time", "p-book")]
+  });
+  screen("p-appt", "patient", "Visits", "Appointment details", "record", {
+    subtitle: "General medicine · Confirmed",
+    factsTitle: "Friday, 4 December at 09:00", facts: [["Clinician", "Dr. Lena Ortiz"], ["Where to go", "Main campus · Clinic 3"], ["Booking reference", "APT-4932"], ["Patient", "Maya Patel"]],
+    list: panel("Before your visit", [value("Check in at reception", "Bring an approved identifier and your current medication list."), to("See your ticket after check-in", "p-queue", "Queue status updates during your visit")]),
+    actions: [act("Complete pre-check-in", "p-checkin"), act("Change appointment", "p-change")]
+  });
+  screen("p-change", "patient", "Visits", "Change your appointment", "form", {
+    subtitle: "General medicine · Fri, 4 Dec · 09:00",
+    sections: [section("Appointment change", [["Action", ["Reschedule appointment", "Cancel appointment"]], ["Available new time", ["4 Dec · 10:20", "7 Dec · 09:20"]], ["Reason or question", "", "textarea"]])],
+    actions: [act("Confirm change", "p-appointments", "Appointment change submitted."), act("Keep appointment", "p-appt")]
+  });
+  screen("p-checkin", "patient", "Visits", "Pre-check-in", "form", {
+    subtitle: "Confirm details before reception verifies your arrival.",
+    sections: [section("Visit details", [["Patient", "Maya Patel", "read"], ["Appointment", "Fri, 4 Dec · 09:00", "read"], ["Contact phone", "•••• 0184"], ["Reason for visit", "", "textarea"], ["Interpreter or accessibility support", ""], ["Details reviewed", false, "check", "", true]])],
+    actions: [act("Send pre-check-in", "p-appt", "Details submitted. Reception will confirm your arrival."), act("Back to appointment", "p-appt")]
+  });
+  screen("p-queue", "patient", "Visits", "Your place in the queue", "ticket", {
+    subtitle: "Main campus · Updated 09:12",
+    ticket: ["A-014", "Waiting for triage", "Please stay near Main campus triage."],
+    timeline: [["Arrival confirmed", "08:58", "Reception issued your ticket"], ["Waiting for triage", "09:12", "Listen for your ticket number"]],
+    actions: [act("View appointment", "p-appt"), act("Get help", "p-help")]
+  });
+  screen("p-visits", "patient", "Health records", "Visit history", "record", {
+    actions: [act("View recent summary", "p-summary")],
+    list: panel("Completed visits", [to("General medicine · Main campus", "p-summary", "4 Dec 2026 · Summary available"), value("Follow-up visit", "25 Oct 2026 · Completed")])
+  });
+  screen("p-summary", "patient", "Health records", "Your visit summary", "record", {
+    subtitle: "4 December 2026 · General medicine",
+    factsTitle: "Visit at a glance", facts: [["Care team", "Dr. Lena Ortiz"], ["Facility", "Harbor General · Main campus"], ["Summary status", "Released"]],
+    list: panel("Your next steps", [value("Follow-up visit", "Book a follow-up at the time agreed with your clinician."), to("Review your medicine information", "p-meds"), to("Ask the care team a question", "p-messages")]),
+    actions: [act("Preview summary export", null, "The released sample summary is selected."), act("Back to visits", "p-visits")]
+  });
+  screen("p-results", "patient", "Health records", "Test results", "record", {
+    subtitle: "Reports available to you",
+    list: panel("Released results", [to("Follow-up lab report", "p-result", "25 October 2026 · Released"), value("Recent lab test", "4 December · Result not yet available in your portal")]),
+    actions: [act("Message the care team", "p-compose")]
+  });
+  screen("p-result", "patient", "Health records", "Follow-up lab report", "record", {
+    subtitle: "Collected 25 October 2026 · General medicine",
+    factsTitle: "Report details", facts: [["Reported by", "Harbor General Laboratory"], ["Status", "Released"], ["Care team", "Dr. Lena Ortiz"]],
+    tables: [table("Results", ["Test", "Value", "Reference"], [["Sample measure A", "Example value · unit", "Source interval"]])],
+    list: panel("What happens next", [value("Care team note", "Discuss any questions at your follow-up appointment."), to("Send a question", "p-compose")]),
+    actions: [act("Back to test results", "p-results")]
+  });
+  screen("p-meds", "patient", "Health records", "Medications", "record", {
+    subtitle: "Prescriptions and pickup updates",
+    list: panel("Current prescriptions", [to("Sample outpatient product A", "p-med", "Partial fill · 1 demo pack remaining"), value("Instructions from prior visit", "See your released visit summary")]),
+    actions: [act("Request a refill", "p-refill"), act("View visit summary", "p-summary")]
+  });
+  screen("p-med", "patient", "Health records", "Prescription details", "record", {
+    subtitle: "Sample outpatient product A · RX-821",
+    factsTitle: "Pickup and directions", facts: [["Pharmacy", "Main campus pharmacy"], ["Prescription status", "Partial fill"], ["Remaining", "1 demo pack"], ["Directions", "See the verified label and care team instructions"]],
+    timeline: [["First fill collected", "4 Dec · 10:32", "Pharmacy recorded 1 demo pack"], ["Balance remains", "4 Dec", "Contact the pharmacy for pickup information"]],
+    actions: [act("Ask pharmacy", "p-compose"), act("Back to medications", "p-meds")]
+  });
+  screen("p-refill", "patient", "Health records", "Request a refill", "form", {
+    subtitle: "Your care team will review the request.",
+    sections: [section("Refill request", [["Medication", ["Sample outpatient product A"]], ["Preferred pickup", ["Main campus pharmacy"]], ["Question or additional detail", "", "textarea"]])],
+    actions: [act("Send refill request", "p-messages", "Refill request sent to your care team."), act("Back to medications", "p-meds")]
+  });
+  screen("p-referrals", "patient", "Health records", "Referrals and follow-up", "record", {
+    subtitle: "Track referrals shared with you.",
+    factsTitle: "Specialty clinic referral", facts: [["Status", "Waiting for clinic confirmation"], ["Sent", "4 December 2026"], ["Expected follow-up", "By 11 December"]],
+    list: panel("Your next step", [value("Watch for an appointment update", "The clinic will contact you when your visit can be scheduled.")]),
+    actions: [act("Contact care team", "p-compose"), act("Back to records", "p-records")]
+  });
+  screen("p-records", "patient", "Health records", "Health records", "record", {
+    list: panel("Available records", [to("Visit summaries", "p-visits"), to("Test results", "p-results"), to("Medications", "p-meds"), to("Referrals and follow-up", "p-referrals")]),
+    actions: [act("Request a copy or correction", "p-privacy")]
+  });
+  screen("p-messages", "patient", "Messages", "Messages", "record", {
+    actions: [act("New message", "p-compose")],
+    list: panel("Care team conversations", [to("Your follow-up visit", "p-thread", "General medicine · 4 Dec"), value("Refill request", "Received by the care team")])
+  });
+  screen("p-thread", "patient", "Messages", "Your follow-up visit", "record", {
+    subtitle: "General medicine care team · Secure conversation",
+    timeline: [["Care team", "4 Dec · 10:50", "Your visit summary is available. Please contact us if you need help arranging the follow-up visit."], ["Maya Patel", "4 Dec · 11:02", "Thank you. I will check the appointment times."]],
+    actions: [act("Reply", "p-compose"), act("Back to messages", "p-messages")]
+  });
+  screen("p-compose", "patient", "Messages", "Send a message", "form", {
+    alert: ["info", "Routine questions", "For urgent help, use the hospital’s emergency contact route on the Help screen."],
+    sections: [section("Message", [["Send to", ["General medicine care team", "Pharmacy", "Billing support"]], ["Subject", "" , "text", "", true], ["Your message", "", "textarea", "", true]])],
+    actions: [act("Send message", "p-messages", "Message sent to the selected team."), act("Emergency and contact help", "p-help")]
+  });
+  screen("p-bills", "patient", "Billing", "Bills and receipts", "record", {
+    list: panel("Your statements", [to("General medicine visit", "p-bill", "INV-1842 · USD 80.00 outstanding"), value("Earlier statement", "Paid · 25 October")]),
+    actions: [act("View current bill", "p-bill")]
+  });
+  screen("p-bill", "patient", "Billing", "Your visit bill", "record", {
+    subtitle: "INV-1842 · Issued 4 December",
+    factsTitle: "Statement", facts: [["Balance due", "USD 80.00"], ["Paid", "USD 0.00"], ["Coverage", "No insurer allocation on this statement"]],
+    tables: [table("Charges", ["Description", "Amount"], [["General medicine visit", "USD 60.00"], ["Laboratory service", "USD 20.00"]])],
+    actions: [act("Continue to payment", "p-pay"), act("Ask about a charge", "p-compose")]
+  });
+  screen("p-pay", "patient", "Billing", "Review payment", "form", {
+    subtitle: "INV-1842 · Continue to the secure payment provider.",
+    sections: [section("Payment summary", [["Amount", "USD 80.00", "read"], ["Statement", "General medicine · 4 December", "read"], ["Method", ["Secure online checkout", "Ask about paying in person"]]])],
+    actions: [act("Continue to checkout", "p-pay-pending"), act("Back to bill", "p-bill")]
+  });
+  screen("p-pay-pending", "patient", "Billing", "Payment confirmation pending", "status", {
+    subtitle: "INV-1842 · USD 80.00",
+    alert: ["warn", "We’re checking your payment", "Wait for the provider confirmation before starting another payment."],
+    actions: [act("Check payment status", "p-receipt", "Example provider confirmation received."), act("Back to bills", "p-bills")]
+  });
+  screen("p-receipt", "patient", "Billing", "Your payment receipt", "receipt", {
+    subtitle: "RCT-9920 · Online payment",
+    facts: [["Invoice", "INV-1842"], ["Paid", "USD 80.00"], ["Payment time", "4 Dec · 11:15"], ["Status", "Payment confirmed"]],
+    actions: [act("Preview receipt", null, "The sample receipt is selected."), act("Back to bills", "p-bills")]
+  });
+  screen("p-account", "patient", "Account", "Account and preferences", "record", {
+    subtitle: "Maya Patel · Your account",
+    list: panel("Manage your portal", [to("Contact and notifications", "p-notices", "Manage how we contact you"), to("Family and proxy access", "p-proxy", "Grant and review access"), to("Access history and requests", "p-access", "See permitted activity and record requests"), to("Help and accessibility", "p-help")]),
+    actions: [act("Sign out", "p-login")]
+  });
+  screen("p-notices", "patient", "Account", "Contact and notifications", "form", {
+    sections: [section("Your preferences", [["Verified contact", "Mobile ending 0184", "read"], ["Preferred language", ["English", "Ask for language support"]], ["Appointment reminders", true, "check"], ["New portal activity alerts", true, "check"], ["Channel", ["SMS", "Email", "Portal only"]]])],
+    actions: [act("Save preferences", "p-account", "Contact preferences updated."), act("Back to account", "p-account")]
+  });
+  screen("p-proxy", "patient", "Account", "Family and proxy access", "record", {
+    subtitle: "Manage who can act for your care and switch permitted profiles.",
+    alert: ["info", "Viewing your own account", "Maya Patel · Self access"],
+    list: panel("Access relationships", [to("Open Leo Patel’s appointments", "p-dependent", "Delegated appointment access"), to("Invite a trusted person", "p-proxy-invite", "Choose permissions and expiration"), to("A. Patel · Appointment access", "p-proxy-review", "Expires 31 Dec 2026")]),
+    actions: [act("Back to account", "p-account")]
+  });
+  screen("p-dependent", "patient", "Account", "Leo Patel’s appointments", "record", {
+    viewing: "Leo Patel", subtitle: "Acting as Maya Patel · Appointment access",
+    alert: ["info", "Viewing a delegated profile", "The active grant covers scheduling and appointment details."],
+    list: panel("Upcoming", [value("Follow-up clinic", "7 December · 10:20 · Main campus")]),
+    actions: [act("Return to my profile", "p-home"), act("Review access grant", "p-proxy")]
+  });
+  screen("p-proxy-invite", "patient", "Account", "Invite a proxy", "form", {
+    subtitle: "A proxy must verify their identity before access begins.",
+    sections: [section("Grant access", [["Person’s name", "", "text", "", true], ["Verified relationship or reason", ""], ["Access", ["Appointments only", "Care information where permitted", "Billing only"]], ["Expires", "2026-12-31", "date"], ["I authorize the selected access scope", false, "check", "", true]])],
+    actions: [act("Request proxy invitation", "p-proxy", "Invitation review requested."), act("Cancel", "p-proxy")]
+  });
+  screen("p-proxy-review", "patient", "Account", "Review proxy access", "form", {
+    subtitle: "A. Patel · Appointment access only",
+    sections: [section("Current grant", [["Access ends", "31 Dec 2026", "read"], ["Decision", ["Keep current access", "Revoke access"]], ["Confirm account and choice", false, "check", "", true]])],
+    actions: [act("Confirm access decision", "p-proxy", "Your access decision was recorded."), act("Back to proxy access", "p-proxy")]
+  });
+  screen("p-access", "patient", "Account", "Access history and requests", "record", {
+    list: panel("Recent activity", [value("Maya Patel · Signed in", "4 Dec · 11:02"), value("A. Patel · Viewed appointment", "4 Dec · 08:52 · Approved proxy")]),
+    actions: [act("Request copy or correction", "p-privacy"), act("Manage proxy access", "p-proxy")]
+  });
+  screen("p-privacy", "patient", "Account", "Request records or a correction", "form", {
+    sections: [section("Request details", [["Request type", ["Ask for a copy of records", "Ask to correct a record", "Ask about access to my data"]], ["Record or date range", ""], ["Details for the hospital", "", "textarea", "", true]])],
+    actions: [act("Submit request", "p-access", "Request sent for identity and privacy review."), act("Back to account", "p-account")]
+  });
+  screen("p-help", "patient", "Account", "Help and hospital contacts", "record", {
+    alert: ["warn", "Urgent care", "Use your local emergency number or go to the nearest emergency department when urgent help is needed."],
+    list: panel("Hospital support", [value("Appointments and access", "Contact the hospital reception desk."), value("Language and accessibility", "Ask reception about interpreter and accessibility support."), to("Recover portal access", "p-recover")]),
+    actions: [act("Back to your care", "p-home")]
+  });
+
+  // Shared staff and service states
+  screen("s-login", "shared", "Access", "Staff sign-in", "auth", {
+    subtitle: "Harbor General Hospital · Staff workspace",
+    list: panel("Single sign-on", [value("Use your hospital account", "Your assigned site and permissions are loaded after verification.")]),
+    actions: [act("Continue with hospital sign-in", "s-mfa"), act("Get sign-in help", "s-recover")]
+  });
+  screen("s-mfa", "shared", "Access", "Verify staff identity", "auth", {
+    subtitle: "Complete the hospital identity provider’s sign-in challenge.",
+    list: panel("Verification", [value("Security key or registered passkey", "Use the authentication prompt on your registered device.")]),
+    actions: [act("Complete verification", "s-select"), act("Recovery options", "s-recover")]
+  });
+  screen("s-recover", "shared", "Access", "Staff access recovery", "auth", {
+    subtitle: "Use the hospital’s managed account recovery process.",
+    list: panel("Recovery options", [value("Contact the hospital service desk", "Verify your identity with an approved method."), value("Care during an outage", "Follow the facility downtime procedure.")]),
+    actions: [act("Back to sign-in", "s-login"), act("Downtime guidance", "s-downtime")]
+  });
+  screen("s-select", "shared", "Access", "Choose facility and workspace", "auth", {
+    subtitle: "Open a workspace assigned to your staff account.",
+    sections: [section("Active work context", [["Facility", ["Main campus", "East wing"]], ["Workspace", ["Receptionist", "Nurse", "Doctor", "Pharmacist", "Billing officer"]], ["Shift", ["Day shift", "Evening shift"]]])],
+    choice: { field: "Workspace", targets: { Receptionist: "r-desk", Nurse: "n-home", Doctor: "d-home", Pharmacist: "ph-home", "Billing officer": "b-home" } },
+    actions: [act("Open workspace", "r-desk"), act("Sign in as another user", "s-login")]
+  });
+  screen("s-locked", "shared", "Access", "Workstation locked", "auth", {
+    subtitle: "Sign in to resume your authorized work.",
+    list: panel("Protected session", [value("Clinical content hidden", "Patient context is revalidated after unlock.")]),
+    actions: [act("Unlock workstation", "s-mfa"), act("Switch user", "s-login")]
+  });
+  screen("s-search", "shared", "Workspace", "Patient quick search", "worklist", {
+    subtitle: "Results are restricted to the current role and care scope.",
+    tables: [table("Results", ["Patient", "MRN", "Date of birth", "Current status"], [
+      [value("Maya Patel"), "H-007431", "18 Mar 1987", badge("Active visit", "info")],
+      [value("Elias Mensah"), "H-004208", "09 Feb 1964", badge("Admitted", "good")],
+      [value("Unknown patient"), "TEMP-0284", "Unverified", badge("Temporary identity", "warn")]
+    ], { search: "Name or MRN" })],
+    actions: [act("Review scoped access", "s-denied")]
+  });
+  screen("s-inbox", "shared", "Workspace", "Staff inbox", "worklist", {
+    subtitle: "Assigned tasks, secure threads and handoff messages",
+    tables: [table("Assigned items", ["Due", "Item", "Team", "State"], [
+      ["10:15", to("Follow-up requested", "s-thread", "Task CL-209"), "General medicine", badge("Due soon", "warn")],
+      ["11:00", value("Service response", "Task IN-240"), "East Ward", badge("Assigned", "info")],
+      ["12:00", value("Pending review", "Task RC-207"), "Main campus", badge("Assigned")]
+    ], { state: [3, "State"] })],
+    actions: [act("Staff preferences", "s-preferences")]
+  });
+  screen("s-thread", "shared", "Workspace", "Secure care team thread", "form", {
+    subtitle: "Task CL-209 · Assigned to the authorized care team",
+    timeline: [["Care team", "09:20", "Please confirm the owner for post-visit follow-up."], ["Assigned clinician", "09:22", "I will confirm the plan following review."]],
+    sections: [section("Reply and responsibility", [["Reply", "", "textarea", "", true], ["Action", ["Reply", "Accept follow-up", "Request reassignment"]], ["Owner", "Assigned clinician"]])],
+    actions: [act("Send and update task", "s-inbox", "Task reply recorded."), act("Back to inbox", "s-inbox")]
+  });
+  screen("s-preferences", "shared", "Workspace", "Staff preferences", "form", {
+    sections: [section("Workspace settings", [["Active facility", "Main campus", "read"], ["Worklist density", ["Standard", "Compact"]], ["Language", ["English", "Site-supported language"]], ["Label printer", ["Main campus default", "Select registered printer"]]])],
+    actions: [act("Save preferences", "s-inbox", "Staff display preferences saved."), act("Lock workstation", "s-locked")]
+  });
+  screen("s-emergency", "shared", "Access", "Emergency chart access", "form", {
+    patient: "temp", subtitle: "Available to authorized users for immediate patient care.",
+    alert: ["warn", "Access will be reviewed", "The access grant is patient-specific, time-limited and included in the privacy audit."],
+    sections: [section("Purpose and scope", [["Purpose", ["Urgent care · existing assignment unavailable", "Immediate team coverage"]], ["Clinical reason", "", "textarea", "Enter the specific need for access.", true], ["Time limit", "Facility emergency access window", "read"], ["Confirm patient and emergency care purpose", false, "check", "", true]])],
+    actions: [act("Request temporary access", "s-emergency-record", "Sample access granted for the emergency encounter."), act("Cancel", "s-search")]
+  });
+  screen("s-emergency-record", "shared", "Access", "Emergency encounter access", "record", {
+    patient: "temp", subtitle: "Authorized emergency grant · Patient-specific",
+    alert: ["warn", "Temporary access active", "Access is attributed to the signed-in clinician and ends at the time set by facility policy."],
+    factsTitle: "Emergency encounter", facts: [["Location", "Emergency Bay 2"], ["Status", "High acuity · Assigned emergency team"], ["Identity status", "Temporary identity pending reconciliation"]],
+    actions: [act("End temporary access", "s-search", "Sample access grant ended.")]
+  });
+  screen("s-denied", "shared", "Access", "Access restricted", "status", {
+    alert: ["warn", "Your current workspace cannot open this record", "Check the selected facility and role or contact the responsible team."],
+    actions: [act("Choose workspace", "s-select"), act("Return to search", "s-search")]
+  });
+  screen("s-downtime", "shared", "Availability", "Read-only downtime", "status", {
+    subtitle: "Main campus · Last validated snapshot 09:10",
+    alert: ["danger", "Live writes unavailable", "Use the approved downtime process and verify the time shown on any read-only record."],
+    list: panel("Continuity steps", [value("Activate unit downtime procedure", "Use the facility’s approved forms, patient ID workflow and independent call tree."), value("Prepare reconciliation", "Record actual event times and the performers on the paper forms.")]),
+    actions: [act("Check recovery status", "s-sync"), act("Review print recovery", "s-print")]
+  });
+  screen("s-sync", "shared", "Availability", "Connection restored", "status", {
+    subtitle: "Main campus · Recovery session DT-025",
+    alert: ["good", "Core system responding", "Confirm outstanding transactions and reconcile approved paper records with original attribution."],
+    list: panel("Recovery queue", [to("Clinical reconciliation", "n-reconcile", "One nurse entry requires review"), to("Connector exceptions", "s-interfaces", "Review partner acknowledgment and matching")]),
+    actions: [act("Open priority work", "s-inbox")]
+  });
+  screen("s-conflict", "shared", "Availability", "Record changed during review", "compare", {
+    patient: "maya",
+    alert: ["danger", "A newer signed version exists", "Refresh the current order and verify eligibility before completing the affected action."],
+    compare: [
+      ["Opened earlier", [["Order", "RX-821 v1"], ["State", "Superseded"], ["Opened", "10:11"], ["Action", "Review attempt interrupted"]]],
+      ["Current signed version", [["Order", "RX-821 v2"], ["State", "Needs verification"], ["Signed", "10:13"], ["Action", "Review current prescription"]]]
+    ],
+    actions: [act("Open current version", "ph-verify"), act("Return to worklist", "ph-home")]
+  });
+  screen("s-empty", "shared", "Availability", "No matching patients", "status", {
+    alert: ["info", "Search returned zero visible records", "Check spelling, use a second identifier or widen a permitted facility filter."],
+    actions: [act("Edit search", "s-search")]
+  });
+  screen("s-loading", "shared", "Availability", "Loading workspace", "loading", {
+    subtitle: "Retrieving the latest assigned work.",
+    actions: [act("View available work", "s-inbox")]
+  });
+  screen("s-error", "shared", "Availability", "Save outcome unknown", "status", {
+    subtitle: "Support reference REQ-0196",
+    alert: ["warn", "Connection interrupted after submission", "Check the original action’s status before making another attempt."],
+    actions: [act("Check transaction status", "s-sync"), act("Downtime guidance", "s-downtime")]
+  });
+  screen("s-print", "shared", "Availability", "Label and printer recovery", "status", {
+    subtitle: "SP-4461 · Existing labeled specimen record",
+    alert: ["warn", "Printer did not confirm completion", "Verify the original patient, order and label reference before reprinting."],
+    actions: [act("Preview verified reprint", null, "The existing sample label is selected for reprint."), act("View specimen custody", "n-specimen-handoff")]
+  });
+  screen("s-interfaces", "shared", "Service exceptions", "Interface exceptions", "worklist", {
+    subtitle: "Delegated reconciliation access · Main campus",
+    tables: [table("Requires review", ["Received", "Source", "Reference", "Issue", "Owner"], [
+      ["10:03", "Laboratory interface", to("MSG-7302", "s-interface-resolve", "AC-732"), badge("Identity mismatch", "danger"), "Authorized diagnostic reviewer"],
+      ["10:08", "Payer interface", value("MSG-428"), badge("Business rejection", "warn"), "Revenue desk"],
+      ["10:09", "Payment gateway", value("MSG-434"), badge("Awaiting confirmation", "info"), "Revenue desk"]
+    ], { state: [3, "Issue"] })]
+  });
+  screen("s-interface-resolve", "shared", "Service exceptions", "Resolve unmatched report", "form", {
+    subtitle: "MSG-7302 · Access restricted to assigned reconciliation reviewers",
+    alert: ["danger", "Held for identity verification", "Match source patient identity, order and accession before clinical routing."],
+    sections: [section("Reconciliation evidence", [["Source accession", "AC-732", "read"], ["Matched order reference", "", "text", "", true], ["Source and canonical identifiers verified", false, "check", "", true], ["Decision", ["Continue hold", "Send for verified reprocessing", "Escalate to source system"]], ["Reviewer notes", "", "textarea", "", true]])],
+    actions: [act("Record reconciliation", "s-interfaces", "Resolution recorded for this source message."), act("Return to exceptions", "s-interfaces")]
+  });
+  screen("s-release", "shared", "Service exceptions", "Review patient release", "form", {
+    patient: "maya", subtitle: "LAB-730 · Corrected v2 · Authorized reviewer",
+    sections: [section("Release decision", [["Record and version", "Diagnostic report LAB-730 · v2", "read"], ["Current availability", "Pending policy review", "read"], ["Decision", ["Release under policy", "Defer with reason and review time", "Escalate sensitive record"]], ["Evidence, policy reference or review time", "", "textarea", "", true]])],
+    actions: [act("Record release decision", "s-inbox", "Release review recorded for the current version."), act("Back to inbox", "s-inbox")]
+  });
+  screen("s-public", "shared", "Workspace", "Now calling", "public", {
+    subtitle: "Harbor General Hospital · Main campus",
+    tickets: [["A-012", "Clinic 3"], ["A-014", "Triage desk"], ["B-009", "Pharmacy counter 2"]]
+  });
+
+  // Diagnostics
+  screen("lab-home", "lab", "Laboratory", "Laboratory worklist", "worklist", {
+    tables: [table("Signed orders", ["Order", "Patient", "Priority", "State", "Signed"], [
+      [to("Training laboratory test", "lab-order"), value("Maya Patel", "H-007431 · OP-3148"), badge("Priority", "warn"), badge("Collected", "info"), "4 Dec · 09:27"],
+      [value("Training laboratory test"), value("Elias Mensah", "H-004208 · OP-3149"), badge("Routine"), badge("Draft awaiting release", "warn"), "4 Dec · 09:32"]
+    ], { search: "Name, MRN, visit number, or test", state: [3, "Order state"] })]
+  });
+  screen("lab-order", "lab", "Laboratory", "Specimens and results", "record", {
+    patient: "maya", subtitle: "Training laboratory test · Priority · Signed by Dr. Lena Ortiz",
+    factsTitle: "Order and custody", facts: [["Specimen", "SP-4461 · Training sample"], ["Collection", "09:38 · Noah Adeyemi"], ["State", "Collected"]],
+    actions: [act("Receive specimen", "lab-receive"), act("Reject specimen", "lab-reject"), act("Collect specimen", "n-collect")],
+    aside: [panel("Results", [to("Enter a result for a received specimen", "lab-result-draft"), to("View a verified version", "lab-amend")])]
+  });
+  screen("lab-receive", "lab", "Laboratory", "Receive specimen", "form", {
+    patient: "maya", subtitle: "SP-4462 · Training sample",
+    sections: [section("Custody", [["Confirm specimen label", "", "text", "", true]])],
+    actions: [act("Receive specimen", "lab-result-draft", "Receipt and operator recorded."), act("Back to order", "lab-order")]
+  });
+  screen("lab-reject", "lab", "Laboratory", "Reject specimen", "form", {
+    patient: "maya", subtitle: "SP-4461 · Training sample",
+    sections: [section("Custody", [["Confirm specimen label", "", "text", "", true], ["Rejection reason", "", "textarea", "", true]])],
+    actions: [act("Reject specimen", "n-recollect", "Specimen rejected. A replacement can be linked to this label."), act("Back to order", "lab-order")]
+  });
+  screen("lab-result-draft", "lab", "Laboratory", "Enter result", "form", {
+    patient: "maya", subtitle: "SP-4462 · Received specimen",
+    sections: [section("Training observation", [["Analyte", ["Training observation (demo)"]], ["Source unit", "demo units", "read"], ["Result value", "", "text", "", true], ["Flag", ["Unflagged", "Normal", "Low", "High", "Critical low", "Critical high"]]])],
+    actions: [act("Save result draft", "lab-review", "Draft saved. A different lab account must verify it."), act("Back to order", "lab-order")]
+  });
+  screen("lab-review", "lab", "Laboratory", "Verify result", "record", {
+    patient: "maya", subtitle: "SP-4462 · Training observation v1 · Draft",
+    factsTitle: "Independent review", facts: [["Entered by", "Nia Mensah"], ["Verifying account", "Emre Ali"], ["Reported value", "Example value · demo units"], ["Flag", "Critical high"]],
+    actions: [act("Release verified result", "d-result-inbox", "Verified release available for clinical review."), act("Back to order", "lab-order")]
+  });
+  screen("lab-amend", "lab", "Laboratory", "Amend verified result", "form", {
+    patient: "maya", subtitle: "SP-4462 · Training observation · New draft v2",
+    sections: [section("Amendment", [["Current release", "Verified v1", "read"], ["Result value", "", "text", "", true], ["Flag", ["Unflagged", "Normal", "Low", "High", "Critical low", "Critical high"]], ["Amendment reason", "", "textarea", "", true]])],
+    actions: [act("Save result draft", "lab-review", "The current release remains available while the amendment awaits verification."), act("Back to order", "lab-order")]
+  });
+
+  screen("rad-home", "radiology", "Radiology", "Radiology worklist", "worklist", {
+    tables: [table("Signed orders", ["Order", "Patient", "Priority", "State", "Signed"], [
+      [to("Training imaging exam", "rad-study"), value("Maya Patel", "H-007431 · OP-3148"), badge("Routine"), badge("Ordered"), "4 Dec · 09:27"]
+    ], { search: "Name, MRN, visit number, or order", state: [3, "Order state"] })]
+  });
+  screen("rad-study", "radiology", "Radiology", "Imaging study and reports", "record", {
+    patient: "maya", subtitle: "Training imaging exam · Signed by Dr. Lena Ortiz",
+    factsTitle: "Study", facts: [["Accession", "RAD-320"], ["Modality", "Training modality"], ["Scheduled time", "4 Dec · 10:30 · Africa/Nairobi"]],
+    actions: [act("Schedule or reschedule", "rad-schedule"), act("Record performance", "rad-perform")],
+    aside: [panel("Reports", [to("Draft report", "rad-draft"), to("Create imaging addendum", "rad-addendum")])]
+  });
+  screen("rad-schedule", "radiology", "Radiology", "Schedule study", "form", {
+    patient: "maya",
+    sections: [section("Schedule", [["Accession", "", "text", "", true], ["Modality", "", "text", "", true], ["Scheduled time (Africa/Nairobi)", "", "datetime-local", "", true]])],
+    actions: [act("Save schedule", "rad-study", "Study schedule recorded."), act("Back to order", "rad-study")]
+  });
+  screen("rad-perform", "radiology", "Radiology", "Record study performance", "form", {
+    patient: "maya", subtitle: "RAD-320 · Training modality",
+    sections: [section("Patient and study", [["Confirm MRN", "", "text", "", true], ["Confirm date of birth", "", "date", "", true], ["Confirm accession", "", "text", "", true], ["Study reference", "", "text", "", true]])],
+    actions: [act("Record performance", "rad-draft", "Performance and study reference recorded."), act("Back to study", "rad-study")]
+  });
+  screen("rad-draft", "radiology", "Radiology", "Draft imaging report", "form", {
+    patient: "maya", subtitle: "RAD-320 · Performed · Draft v1",
+    sections: [section("Report", [["Findings", "", "textarea", "", true], ["Impression", "", "textarea", "", true], ["Mark as critical", false, "check"]])],
+    actions: [act("Save report draft", "rad-sign", "Report saved for signature."), act("Back to study", "rad-study")]
+  });
+  screen("rad-sign", "radiology", "Radiology", "Sign imaging report", "record", {
+    patient: "maya", subtitle: "RAD-320 · Training modality",
+    factsTitle: "Draft report", facts: [["Findings", "Synthetic findings"], ["Impression", "Example impression"], ["Study reference", "DEMO-STUDY-320"]],
+    actions: [act("Sign and release report", "d-imaging-report", "The signed version is available in the clinical chart."), act("Edit draft", "rad-draft")]
+  });
+  screen("rad-addendum", "radiology", "Radiology", "Create imaging addendum", "form", {
+    patient: "maya", subtitle: "RAD-320 · Current report signed v1 · New draft v2",
+    sections: [section("Addendum", [["Findings", "", "textarea", "", true], ["Impression", "", "textarea", "", true], ["Mark as critical", false, "check"], ["Addendum reason", "", "textarea", "", true]])],
+    actions: [act("Save report draft", "rad-sign", "The previous signed report remains available until the addendum is signed."), act("Back to study", "rad-study")]
+  });
+
+  // Tech Services
+  screen("s-tech-error", "shared", "Service exceptions", "Technical error", "record", {
+    alert: ["warn", "OneDose encountered a technical error", "Error reference 9d2ae9ee-136d-4c9f-8463-0586c6ef13bf"],
+    factsTitle: "Next action", facts: [["In the app", "Use Report this error to attach the reference to a support ticket."],
+      ["If OneDose is unavailable", "Contact the facility Tech Services desk through its existing phone or help-desk channel."]],
+    actions: [act("Report this error", "r-tech-report"), act("View downtime guidance", "s-downtime")]
+  });
+  screen("ts-home", "tech", "Support", "Tech Services", "worklist", {
+    actions: [act("New report", "r-tech-report"), act("My reports", "ts-mine")],
+    tables: [table("Facility queue", ["Ticket", "Impact", "Status", "Assigned to", "Updated"], [
+      [to("TS-17 · Workstation cannot connect", "ts-ticket", "Reception · Network or connection"), badge("Work blocked", "danger"), badge("Open", "info"), "Unassigned", "10:42"],
+      [value("TS-16 · Printer queue slow", "Radiology · Printer or device"), badge("Work slowed", "warn"), badge("In progress"), "Leila Njoroge", "10:14"],
+      [value("TS-15 · Report layout issue", "Billing"), badge("Routine"), badge("Resolved", "good"), "Leila Njoroge", "09:38"]
+    ], { search: "Ticket number, summary or error reference", state: [2, "Status"] })]
+  });
+  screen("ts-mine", "tech", "Support", "My reports", "worklist", {
+    actions: [act("New report", "r-tech-report")],
+    tables: [table("Support tickets", ["Ticket", "Impact", "Status", "Assigned to", "Updated"], [
+      [to("TS-17 · Workstation cannot connect", "ts-ticket", "Network or connection"), badge("Work blocked", "danger"), badge("In progress", "info"), "Leila Njoroge", "10:46"]
+    ], { search: "Ticket number or summary", state: [2, "Status"] })]
+  });
+  screen("ts-ticket", "tech", "Support", "Workstation cannot connect", "record", {
+    subtitle: "TS-17 · Work blocked · In progress",
+    factsTitle: "Report", facts: [["Reported by", "Jules Reyes"], ["Area", "Network or connection"], ["Assigned to", "Leila Njoroge"],
+      ["What happened?", "The workstation lost its connection while opening the appointment workspace."]],
+    timeline: [["Claimed ticket", "10:46", "Leila Njoroge"], ["Ticket reported", "10:42", "Jules Reyes"]],
+    actions: [act("Resolve ticket", "ts-resolve"), act("Return to queue", "ts-home", "Ticket returned to the facility queue.")]
+  });
+  screen("ts-resolve", "tech", "Support", "Resolve ticket", "form", {
+    subtitle: "TS-17 · Workstation cannot connect",
+    sections: [section("Resolution", [["What changed and how was the fix checked?", "", "textarea", "", true]])],
+    actions: [act("Resolve ticket", "ts-mine", "Resolution recorded. The reporter can close or reopen the ticket."), act("Back to ticket", "ts-ticket")]
+  });
+
+  screen("inv-stock", "inventory", "Inventory", "Stock and expiry", "worklist", {
+    actions: [act("Purchase orders", "inv-orders"), act("Stock approvals", "mgr-approve")],
+    tables: [table("Stock lots", ["Item", "Lot", "On hand", "Expiry", "Status"], [
+      ["Training supply", to("LOT-S12", "inv-lot"), "18 each", "—", badge("Available", "good")],
+      ["Training medication", "LOT-R11", "3 each", "12 May 2027", badge("Quarantined", "warn")]
+    ], { search: "Item, code or lot", state: [4, "Status"] })]
+  });
+  screen("inv-lot", "inventory", "Inventory", "Lot history", "record", {
+    subtitle: "Training supply · LOT-S12",
+    factsTitle: "Lot balances", facts: [["On hand", "18 each"], ["Movement balance", "18 each"], ["Status", "Available"]],
+    tables: [table("Movement and safety history", ["Type", "Quantity", "Reference"], [
+      ["Receipt", "+20 each", "Delivery D-510"], ["Adjustment", "−2 each", "Reviewed stock count"]
+    ])],
+    actions: [act("Request stock change", "inv-request"), act("Back to stock", "inv-stock")]
+  });
+  screen("inv-orders", "inventory", "Inventory", "Purchase orders", "worklist", {
+    actions: [act("New purchase order", "inv-draft")],
+    tables: [table("Orders", ["Order", "Supplier", "State", "Created"], [
+      [to("PO-19", "inv-receive"), "Demo Medical Supplies", badge("Part received", "info"), "16 Dec · 09:00"],
+      ["PO-20", "Demo Medical Supplies", badge("Draft", "warn"), "16 Dec · 10:00"]
+    ], { search: "Supplier or order number", state: [2, "Status"] })]
+  });
+  screen("inv-draft", "inventory", "Inventory", "New purchase order", "form", {
+    sections: [section("Order details", [["Supplier", ["Demo Medical Supplies"]], ["Catalogue item", ["Training supply", "Training medication"]],
+      ["Quantity", "", "number", "", true], ["Unit cost (KES)", "", "number", "", true]])],
+    actions: [act("Save draft", "inv-orders", "Draft is ready for independent approval."), act("Back to purchase orders", "inv-orders")]
+  });
+  screen("inv-receive", "inventory", "Inventory", "Receive goods", "form", {
+    subtitle: "PO-19 · Approved · Training supply",
+    sections: [section("Approved line", [["Received", "8 of 20 each", "read"], ["Lot code", "", "text", "", true],
+      ["Expiry date", "", "date"], ["Quantity received", "", "number", "", true], ["Delivery reference", "", "text", "", true]])],
+    actions: [act("Post goods receipt", "inv-lot", "Receipt and lot movement recorded."), act("Back to purchase orders", "inv-orders")]
+  });
+  screen("inv-request", "inventory", "Inventory", "Request stock change", "form", {
+    subtitle: "Training supply · LOT-S12",
+    sections: [section("Review request", [["Stock action", ["Physical count", "Supplier return", "Reverse receipt", "Disposal"]],
+      ["Source receipt", ["Not needed for a count", "Delivery D-510"]], ["Quantity", "", "number", "", true], ["Reason", "", "textarea", "", true]])],
+    actions: [act("Send for approval", "mgr-approve", "The request awaits an independent reviewer."), act("Back to lot", "inv-lot")]
+  });
+  screen("mgr-approve", "manager", "Inventory", "Stock approvals", "worklist", {
+    tables: [table("Requests", ["Kind", "Lot", "Quantity", "State"], [
+      ["Physical count", to("LOT-S12", "inv-lot"), "18 each counted", badge("Pending approval", "warn")],
+      ["Supplier return", "LOT-S14", "4 each", badge("Approved", "good")]
+    ], { state: [3, "Status"] })],
+    aside: [panel("Pending review", [value("Decision", "Approve or reject with a review note.")])]
+  });
+  screen("mgr-reports", "manager", "Reports", "Operations report", "worklist", {
+    subtitle: "10 to 16 December 2026 · Africa/Nairobi",
+    actions: [act("Inventory report", "mgr-stock"), act("Financial activity", "mgr-finance")],
+    metrics: [["Visits opened", "120"], ["Clinical visits completed", "94"], ["Admissions", "14"], ["Departures", "11"]]
+  });
+  screen("mgr-stock", "manager", "Reports", "Inventory report", "worklist", {
+    subtitle: "Current lot and reorder figures · Movement counts for the selected period",
+    actions: [act("Operations report", "mgr-reports"), act("Open stock", "inv-stock")],
+    metrics: [["Eligible lots now", "24"], ["Held lots now", "3"], ["Ledger differences now", "1", "", "warn"], ["Pending stock approvals now", "2"]],
+    tables: [table("Movement activity", ["Type", "Entries"], [["Receipt", "12"], ["Dispense", "35"], ["Adjustment", "3"]])]
+  });
+  screen("mgr-finance", "manager", "Reports", "Financial activity", "worklist", {
+    subtitle: "10 to 16 December 2026 · Africa/Nairobi",
+    actions: [act("Operations report", "mgr-reports"), act("Download CSV", null, "The application exports the current aggregate results.")],
+    tables: [table("Financial report", ["Measure", "Amount and currency", "Records"], [
+      ["Patient amount invoiced", "KES 44,000.00", "120"], ["Cash settled", "KES 12,000.00", "30"],
+      ["M-Pesa settled", "KES 28,000.00", "62"], ["Approved credits", "KES 1,250.00", "5"]
+    ])]
+  });
+
+  const walkthroughs = {
+    inventoryFlow: { label: "Purchase order to stock report", steps: [
+      ["Draft a purchase order", "inv-draft"], ["Find the approved order", "inv-orders"], ["Receive goods", "inv-receive"],
+      ["Inspect lot history", "inv-lot"], ["Request a stock count", "inv-request"], ["Review the count", "mgr-approve"],
+      ["Open inventory measures", "mgr-stock"]
+    ] },
+    techSupport: { label: "Report and resolve a technical problem", steps: [
+      ["Open the technical error", "s-tech-error"], ["Send the report", "r-tech-report"], ["Find the ticket", "ts-home"],
+      ["Review assignment and updates", "ts-ticket"], ["Record the resolution", "ts-resolve"], ["Check report status", "ts-mine"]
+    ] },
+    diagnosticsLab: { label: "Specimen to reviewed result", steps: [
+      ["Open signed laboratory orders", "lab-home"], ["Confirm specimen at collection", "n-collect"],
+      ["Reject and request recollection", "lab-reject"], ["Link replacement specimen", "n-recollect"], ["Receive the replacement", "lab-receive"],
+      ["Enter a draft value", "lab-result-draft"], ["Verify independently", "lab-review"], ["Amend the value", "lab-amend"],
+      ["Open the results inbox", "d-result-inbox"], ["Acknowledge current result", "d-followup"], ["Close follow-up", "d-followup-close"]
+    ] },
+    diagnosticsImaging: { label: "Study to signed imaging report", steps: [
+      ["Open signed imaging orders", "rad-home"], ["Schedule the study", "rad-schedule"], ["Record performance", "rad-perform"],
+      ["Draft report", "rad-draft"], ["Sign and release", "rad-sign"], ["Review in the chart", "d-imaging-report"], ["Draft an addendum", "rad-addendum"]
+    ] },
+    outpatient: { label: "Outpatient visit", steps: [
+      ["Choose an appointment", "p-book"], ["Check in at reception", "r-checkin"],
+      ["Assess and route", "n-assess"], ["Document the consult", "d-encounter"],
+      ["Place a lab order", "d-lab"], ["Collect and label", "n-collect"], ["Receive the specimen", "lab-receive"],
+      ["Verify the result", "lab-review"], ["Review corrected result", "d-result"], ["Verify prescription", "ph-verify"],
+      ["Review a partial fill", "ph-dispense"], ["Confirm handover", "ph-handover"],
+      ["Settle the visit bill", "b-payment"], ["View released summary", "p-summary"]
+    ] },
+    cashier: { label: "Invoice to cash reconciliation", steps: [
+      ["Find the checked-in visit", "b-visits"], ["Review the invoice", "b-invoice"], ["Record the payment", "b-payment"],
+      ["Review the receipt", "b-receipt"], ["Close out cash", "b-shift"]
+    ] },
+    inpatient: { label: "Admission to discharge", steps: [
+      ["Sign admission request", "d-admit"], ["Reserve an available bed", "r-admission"], ["Accept arrival", "n-transfer"],
+      ["Open the ward board", "n-ward"], ["Assign a care task", "n-task-new"], ["Propose a bed transfer", "n-transfer-offer"],
+      ["Accept the transfer", "n-transfer-decision"], ["Send a shift handoff", "n-handoff"], ["Accept nursing custody", "n-handoff-accept"],
+      ["Sign discharge plan", "d-discharge"], ["Confirm departure", "n-discharge"], ["Mark the bed ready", "n-bed"]
+    ] },
+    emergency: { label: "Emergency arrival", steps: [
+      ["Issue temporary identity", "r-emergency"], ["Open emergency board", "n-ed"],
+      ["Reassess in emergency", "n-ed-assess"], ["Review identity evidence", "r-identity"]
+    ] },
+    recall: { label: "Medication recall", steps: [
+      ["Identify affected lot", "ph-recall"], ["Review and quarantine", "ph-recall-action"],
+      ["Confirm stock state", "ph-stock"], ["Trace dispense history", "ph-history"]
+    ] },
+    downtime: { label: "Downtime recovery", steps: [
+      ["Recognize uncertain submission", "s-error"], ["Activate downtime procedures", "s-downtime"],
+      ["Confirm service recovery", "s-sync"], ["Reconcile a paper record", "n-reconcile"]
+    ] }
+  };
+
+  const orderReviews = {
+    "d-lab": ["Sample lab panel · draft v1", "Routine · Main campus lab"],
+    "d-imaging": ["Sample imaging study · draft v1", "Routine · Radiology"],
+    "d-rx": ["Sample outpatient product A · draft v1", "Prescriber directions · Main pharmacy"],
+    "d-procedure": ["Sample procedure · draft v1", "Procedure service · Main campus"]
+  };
+
+  // Rendering and navigation
+  const rolePicker = root.querySelector("#dose-role");
+  const screenPicker = root.querySelector("#dose-screen");
+  const flowPicker = root.querySelector("#dose-flow");
+  const flowSteps = root.querySelector("#dose-flow-steps");
+  const announcement = root.querySelector("#dose-announcement");
+  const notice = root.querySelector("#dose-notice");
+  const windowView = root.querySelector("#dose-window");
+  const state = { id: "r-desk", walkthrough: "", staffRole: "reception", orderFrom: "d-lab" };
+  const drafts = new Map();
+  const characters = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  const escape = (raw) => String(raw ?? "").replace(/[&<>"']/g, (character) => characters[character]);
+  const icon = (name) => name ? `<i data-lucide="${escape(name)}" aria-hidden="true"></i>` : "";
+  const wordmark = () => '<span class="wordmark"><span class="plus" aria-hidden="true"></span>1Dose</span>';
+  const status = (item) => `<span class="badge ${escape(item.tone)}">${escape(item.label)}</span>`;
+
+  function navButton(label, target, className = "link", iconName = "", current = false) {
+    return `<button type="button" class="${className}" data-screen="${escape(target)}"${current ? ' aria-current="page"' : ""}>${icon(iconName)}${escape(label)}</button>`;
+  }
+
+  function actionButton(action, primary, confirm = false) {
+    const target = action.target ? ` data-screen="${escape(action.target)}"` : "";
+    const feedback = action.feedback ? ` data-feedback="${escape(action.feedback)}"` : "";
+    return `<button type="button" class="action${primary ? " main" : ""}"${confirm ? " data-confirm-form" : ""}${target}${feedback}>${escape(action.label)}</button>`;
+  }
+
+  function actions(items = [], form = false) {
+    if (!items.length) return "";
+    return `<div class="actions${form ? " form-actions" : ""}">${items.map((item, i) => actionButton(item, i === 0, form && i === 0)).join("")}</div>`;
+  }
+
+  function cell(item) {
+    if (typeof item !== "object") return escape(item);
+    if (item.tone) return status(item);
+    const secondary = item.sub ? `<small>${escape(item.sub)}</small>` : "";
+    const label = item.target ? navButton(item.label, item.target) : `<strong>${escape(item.label)}</strong>`;
+    return `${label}${secondary}`;
+  }
+
+  function line(item) {
+    if (item.tone) return status(item);
+    return `<div class="list-item"><div>${cell(item)}</div></div>`;
+  }
+
+  function listBox(data, className = "") {
+    return `<section class="box box-pad ${className}"><h2>${escape(data.title)}</h2>
+      ${data.entries.map(line).join("")}${data.action ? actions([data.action]) : ""}
+    </section>`;
+  }
+
+  function factGrid(facts) {
+    return `<dl class="fact-grid">${facts.map(([label, content]) =>
+      `<div><dt>${escape(label)}</dt><dd>${escape(content)}</dd></div>`
+    ).join("")}</dl>`;
+  }
+
+  function factBox(title, facts) {
+    return `<section class="box box-pad"><h2>${escape(title)}</h2>${factGrid(facts)}</section>`;
+  }
+
+  function timeline(events) {
+    return `<section class="box box-pad"><h2>Activity</h2><ol class="timeline">${events.map(([label, time, description, target]) =>
+      `<li><small>${escape(time)}</small>${target ? navButton(label, target) : `<strong>${escape(label)}</strong>`}
+        <p>${escape(description)}</p></li>`
+    ).join("")}</ol></section>`;
+  }
+
+  function alertBox([tone, title, description]) {
+    const symbol = tone === "danger" || tone === "warn" ? "triangle-alert" : "info";
+    return `<section class="notice ${escape(tone)}" aria-label="${escape(title)}">
+      ${icon(symbol)}<div><strong>${escape(title)}</strong><p>${escape(description)}</p></div></section>`;
+  }
+
+  function metrics(items) {
+    return `<dl class="metrics" aria-label="Current work totals">${items.map(([label, total, caption, tone]) =>
+      `<div class="metric${tone ? ` metric-${escape(tone)}` : ""}"><dt>${escape(label)}</dt><dd><strong>${escape(total)}</strong><small>${escape(caption)}</small></dd></div>`
+    ).join("")}</dl>`;
+  }
+
+  function patientStrip(screen) {
+    const person = patients[screen.patient];
+    const flags = screen.role === "reception"
+      ? [badge(screen.patient === "temp" ? "Temporary identity" : "Administrative view", "info")]
+      : person.flags;
+    const location = screen.location ?? (screen.role === "pharmacist" && screen.patient === "maya" ? "Main campus pharmacy" : person.setting);
+    return `<section class="identity" aria-label="Current patient">
+      <div class="person"><span class="avatar" aria-hidden="true">${escape(person.initials)}</span>
+        <div><strong>${escape(person.name)}</strong><small>${escape(person.mrn)} · DOB ${escape(person.dob)}</small></div>
+      </div><div class="badges"><span class="badge">${escape(location)}</span>${flags.map(status).join("")}</div>
+    </section>`;
+  }
+
+  function tabs(items, currentId, label = "Patient chart sections", className = "tabs") {
+    return `<nav class="${className}" aria-label="${escape(label)}">${items.map(([label, target, active]) =>
+      navButton(label, target, "tab-link", "", active ?? target === currentId)
+    ).join("")}</nav>`;
+  }
+
+  function steps([labels, current]) {
+    return `<ol class="flow-steps" aria-label="Form progress">${labels.map((label, i) =>
+      `<li${i === current ? ' aria-current="step"' : ""}><span class="step-no" aria-hidden="true">${i < current ? "✓" : i + 1}</span>${escape(label)}</li>`
+    ).join("")}</ol>`;
+  }
+
+  function pageHeading(screen, showActions = true, showGroup = true) {
+    return `<header class="page-head"><div>
+        ${showGroup && screen.group !== screen.title ? `<div class="crumb">${escape(screen.group)}</div>` : ""}
+        <h1>${escape(screen.title)}</h1>
+        ${screen.subtitle ? `<p>${escape(screen.subtitle)}</p>` : ""}
+      </div>${showActions ? actions(screen.actions) : ""}</header>`;
+  }
+
+  function rowText(item) {
+    return typeof item === "object" ? [item.label, item.sub].filter(Boolean).join(" ") : String(item);
+  }
+
+  function tableBox(data, screen, index) {
+    const heading = `dose-table-${screen.id}-${index}`;
+    const inputs = data.filters;
+    const stateIndex = inputs?.state?.[0];
+    const stateOptions = stateIndex === undefined ? [] : Array.from(new Set(data.rows.map((row) => rowText(row[stateIndex]))));
+    const filters = inputs ? `<div class="table-filter">
+      ${inputs.search ? `<label>Search<input type="search" data-table-query placeholder="${escape(inputs.search)}"></label>` : ""}
+      ${stateOptions.length ? `<label>${escape(inputs.state[1])}<select data-table-state><option value="">All</option>${stateOptions.map((option) => `<option>${escape(option)}</option>`).join("")}</select></label>` : ""}
+    </div>` : "";
+    const renderedRows = data.rows.map((row) => {
+      const query = row.map(rowText).join(" ").toLocaleLowerCase();
+      const current = stateIndex === undefined ? "" : rowText(row[stateIndex]);
+      return `<tr data-row data-query="${escape(query)}" data-state="${escape(current)}">${row.map((item) => `<td>${cell(item)}</td>`).join("")}</tr>`;
+    }).join("");
+    return `<section class="box" data-worklist>
+      <div class="box-head"><h2 id="${heading}">${escape(data.title)}</h2></div>${filters}
+      <div class="table-wrap" role="region" aria-labelledby="${heading}">
+        <table class="${screen.kind === "emar" ? "dose-table" : ""}" aria-labelledby="${heading}">
+          <thead><tr>${data.columns.map((column) => `<th scope="col">${escape(column)}</th>`).join("")}</tr></thead>
+          <tbody>${renderedRows}<tr data-no-rows hidden><td colspan="${data.columns.length}">No rows match the filter.</td></tr></tbody>
+        </table>
+      </div>${inputs ? `<div class="table-foot" data-row-count role="status">${data.rows.length} shown</div>` : ""}
+    </section>`;
+  }
+
+  function calendar(screen) {
+    const { columns, rows } = screen.calendar;
+    return `<section class="box calendar"><div class="box-head"><h2 id="dose-day-schedule">Day schedule</h2><span class="secondary">Facility local time</span></div>
+      <div class="table-wrap" role="region" aria-labelledby="dose-day-schedule"><table aria-labelledby="dose-day-schedule">
+        <thead><tr>${columns.map((column) => `<th scope="col">${escape(column)}</th>`).join("")}</tr></thead>
+        <tbody>${rows.map(([time, ...entries]) => `<tr><th scope="row">${escape(time)}</th>${entries.map(([entry, tone]) => {
+          const details = entry.sub ? `<small>${escape(entry.sub)}</small>` : "";
+          const inner = `<span>${escape(entry.label)}</span>${details}`;
+          const className = `calendar-event ${tone === "neutral" ? "badge" : escape(tone)}`;
+          return entry.target
+            ? `<td><button class="${className}" type="button" data-screen="${escape(entry.target)}">${inner}</button></td>`
+            : `<td><div class="${className}">${inner}</div></td>`;
+        }).join("")}</tr>`).join("")}</tbody>
+      </table></div></section>`;
+  }
+
+  function board(lanes) {
+    return `<section class="box box-pad"><h2>Bed allocation</h2><div class="lane-grid fact-grid">${lanes.map(([lane, beds]) =>
+      `<section class="lane"><h3>${escape(lane)}</h3>${beds.map(([bed, label, tone, detail, target]) => {
+        const content = `<strong>${escape(bed)}</strong>${status(badge(label, tone))}<small>${escape(detail)}</small>`;
+        return target ? `<button type="button" class="bed" data-screen="${escape(target)}">${content}</button>` : `<div class="bed">${content}</div>`;
+      }).join("")}</section>`
+    ).join("")}</div></section>`;
+  }
+
+  function field([label, initial, type = "text", hint = "", required = false], fieldId, draft) {
+    const saved = draft?.get(label);
+    const value = saved ?? initial;
+    const requirement = required ? " required" : "";
+    const markupLabel = `<span class="field-label">${escape(label)}${required ? '<span aria-hidden="true"> *</span>' : ""}</span>`;
+    const hintId = `${fieldId}-hint`;
+    const markupHint = hint ? `<span class="field-hint" id="${hintId}">${escape(hint)}</span>` : "";
+    const attributes = `id="${fieldId}" name="${escape(label)}"${requirement}${hint ? ` aria-describedby="${hintId}"` : ""}`;
+
+    if (type === "read") return `<div><span class="field-label">${escape(label)}</span><div class="secondary">${escape(initial)}</div></div>`;
+    if (type === "check") {
+      return `<label class="field-check field-wide" for="${fieldId}"><input type="checkbox" ${attributes}${value ? " checked" : ""}>
+        <span>${markupLabel}${markupHint}</span></label>`;
+    }
+    if (Array.isArray(initial)) {
+      const options = initial.map((option) => `<option${saved === option ? " selected" : ""}>${escape(option)}</option>`);
+      return `<label for="${fieldId}">${markupLabel}<select ${attributes}>${options.join("")}</select>${markupHint}</label>`;
+    }
+    if (type === "textarea") {
+      return `<label class="field-wide" for="${fieldId}">${markupLabel}<textarea ${attributes}>${escape(value)}</textarea>${markupHint}</label>`;
+    }
+    return `<label for="${fieldId}">${markupLabel}<input type="${escape(type)}" ${attributes} value="${escape(value)}"${type === "number" ? ' step="any" min="0"' : ""}>${markupHint}</label>`;
+  }
+
+  function form(screen) {
+    let sections = screen.sections ?? [];
+    if (screen.id === "d-sign-orders") {
+      const [order, destination] = orderReviews[state.orderFrom];
+      const [review, priority, ...checks] = sections[0].fields;
+      sections = [section(sections[0].title, [[review[0], order, "read"], [priority[0], destination, "read"], ...checks])];
+    }
+    return `<form class="form" data-preview-form>
+      <p class="notice danger" data-validation-error role="alert" hidden></p>
+      ${sections.map((part, index) => `<section class="box box-pad"><h2>${escape(part.title)}</h2><div class="field-grid">
+        ${part.fields.map((item, i) => field(item, `dose-field-${index}-${i}`, drafts.get(screen.id))).join("")}
+      </div></section>`).join("")}
+      ${actions(screen.actions, true)}
+    </form>`;
+  }
+
+  function renderParts(screen) {
+    const output = [];
+    if (screen.metrics) output.push(metrics(screen.metrics));
+    if (screen.hero) {
+      const [label, title, detail, action] = screen.hero;
+      output.push(`<section class="box portal-hero"><small>${escape(label)}</small><h2>${escape(title)}</h2><small>${escape(detail)}</small>${actions([action])}</section>`);
+    }
+    if (screen.steps) output.push(steps(screen.steps));
+    if (screen.alert) output.push(alertBox(screen.alert));
+    if (screen.ticket) {
+      const [ticket, statusLabel, details] = screen.ticket;
+      output.push(`<section class="ticket"><div><h2>${escape(statusLabel)}</h2><p>${escape(details)}</p></div><strong class="ticket-number">${escape(ticket)}</strong></section>`);
+    }
+    if (screen.facts) output.push(factBox(screen.factsTitle ?? "Details", screen.facts));
+    if (screen.compare) output.push(`<div class="split">${screen.compare.map(([title, entries]) => factBox(title, entries)).join("")}</div>`);
+    if (screen.scan) {
+      output.push(`<div class="split">${screen.scan.map(([label, scanned, result, tone]) =>
+        `<section class="box box-pad"><h2>${escape(label)}</h2><div class="list-item"><div><strong>${escape(scanned)}</strong></div>${status(badge(result, tone))}</div></section>`
+      ).join("")}</div>`);
+    }
+    if (screen.kind === "calendar") output.push(calendar(screen));
+    if (screen.kind === "board") output.push(board(screen.lanes));
+    if (screen.tables) output.push(...screen.tables.map((data, i) => tableBox(data, screen, i)));
+    if (screen.list) output.push(listBox(screen.list));
+    if (screen.timeline) output.push(timeline(screen.timeline));
+    if (screen.kind === "loading") {
+      output.push('<div class="box box-pad" role="status"><progress aria-label="Loading assigned work"></progress></div>');
+    }
+    if (screen.sections) output.push(form(screen));
+    return output.join("");
+  }
+
+  function body(screen) {
+    if (screen.kind === "receipt") {
+      return `<section class="box receipt">${pageHeading(screen, false, false)}${factGrid(screen.facts)}
+        ${(screen.tables ?? []).map((data, i) => tableBox(data, screen, i)).join("")}
+        <div class="box-pad">${actions(screen.actions)}</div></section>`;
+    }
+    const output = renderParts(screen);
+    const content = screen.aside?.length
+      ? `<div class="columns"><div class="stack">${output}</div><aside class="stack aside-content" aria-label="Related information">${screen.aside.map((item) => listBox(item)).join("")}</aside></div>`
+      : output;
+    return `${screen.patient ? patientStrip(screen) : ""}${pageHeading(screen, !screen.sections)}
+      ${screen.tabs ? tabs(screen.tabs, chartSection[screen.id] ?? screen.id) : ""}${content}`;
+  }
+
+  function staffShell(screen) {
+    const actingAs = screen.role === "shared" ? state.staffRole : screen.role;
+    const role = mainRoles[actingAs];
+    const site = "Harbor General · Main campus";
+    const quickSearch = { reception: "r-search", doctor: "d-search", nurse: "s-search", pharmacist: "ph-home" };
+    const activeNav = screen.id === "d-result" ? "d-result-inbox" : screen.id;
+    const groups = role.nav.map(([heading, items]) => `<section class="side-group"><div class="side-heading">${escape(heading)}</div>
+      ${items.map(([label, target, symbol]) => navButton(label, target, "nav-item", symbol, target === activeNav)).join("")}</section>`);
+    return `<article class="clinic" aria-label="${escape(role.label)} workspace">
+      <header class="topbar">${wordmark()}<span class="site">${site}</span>
+        <div class="top-actions">
+          ${navButton(actingAs === "pharmacist" ? "Find order" : "Find patient", quickSearch[actingAs] ?? "s-search", "top-link", "search")}
+          ${navButton("Inbox", "s-inbox", "top-link", "inbox")}
+          <button class="top-link" type="button" data-screen="s-select" aria-label="Choose facility or role"><span class="avatar">${escape(role.initials)}</span></button>
+        </div>
+      </header>
+      <div class="workspace-grid">
+        <nav class="sidebar" aria-label="${escape(role.label)} navigation"><div class="sidebar-title"><strong>${escape(role.label)}</strong><small>${escape(role.name)}</small></div>
+          ${groups.join("")}
+        </nav>
+        <main class="main-view" aria-label="${escape(screen.title)}">${body(screen)}</main>
+      </div>
+    </article>`;
+  }
+
+  function patientShell(screen) {
+    const portalTabs = [
+      ["Home", "p-home", screen.group === "Your care"], ["Visits", "p-appointments", screen.group === "Visits"],
+      ["Records", "p-records", screen.group === "Health records"], ["Messages", "p-messages", screen.group === "Messages"],
+      ["Bills", "p-bills", screen.group === "Billing"]
+    ];
+    const contextButton = screen.viewing
+      ? navButton(`Viewing ${screen.viewing}`, "p-proxy", "top-link", "users-round")
+      : navButton("Maya Patel · Account", "p-account", "top-link", "user-round");
+    return `<article class="clinic portal" aria-label="Patient portal">
+      <header class="topbar">${wordmark()}${contextButton}</header>
+      <main class="main-view" aria-label="${escape(screen.title)}">${body(screen)}</main>
+      ${screen.viewing ? "" : tabs(portalTabs, screen.id, "Portal navigation", "portal-nav")}
+    </article>`;
+  }
+
+  function authShell(screen) {
+    return `<article class="clinic auth-shell"><div class="center-surface">
+      ${wordmark()}${pageHeading(screen, false, false)}
+      <div class="stack">${renderParts(screen)}${screen.sections ? "" : actions(screen.actions)}</div>
+    </div></article>`;
+  }
+
+  function publicDisplay(screen) {
+    return `<article class="clinic display-shell"><div class="crumb">${escape(screen.subtitle)}</div><h1>${escape(screen.title)}</h1>
+      ${screen.tickets.map(([number, destination]) => `<div class="ticket"><strong class="ticket-number">${escape(number)}</strong><h2>${escape(destination)}</h2></div>`).join("")}
+      <p class="secondary">Have your ticket number ready.</p></article>`;
+  }
+
+  function fillPickers() {
+    const current = screens.get(state.id);
+    rolePicker.value = current.role;
+    const groups = new Map();
+    for (const item of screens.values()) {
+      if (item.role !== current.role) continue;
+      if (!groups.has(item.group)) groups.set(item.group, []);
+      groups.get(item.group).push(item);
+    }
+    screenPicker.innerHTML = Array.from(groups, ([name, items]) =>
+      `<optgroup label="${escape(name)}">${items.map((item) =>
+        `<option value="${escape(item.id)}">${escape(item.title)}</option>`
+      ).join("")}</optgroup>`
+    ).join("");
+    screenPicker.value = state.id;
+    flowPicker.value = state.walkthrough;
+    const flow = walkthroughs[state.walkthrough];
+    flowSteps.hidden = !flow;
+    if (!flow) return;
+    const currentStep = flow.steps.findIndex(([, id]) => id === state.id);
+    flowSteps.innerHTML = `<button type="button" class="action" data-flow-to="${currentStep - 1}"${currentStep <= 0 ? " disabled" : ""}>Previous</button>
+      <label><span class="visually-hidden">Walkthrough step</span><select data-flow-step>${flow.steps.map(([name, id], i) =>
+        `<option value="${escape(id)}"${i === currentStep ? " selected" : ""}>${i + 1} of ${flow.steps.length} · ${escape(name)}</option>`
+      ).join("")}</select></label><button type="button" class="action main" data-flow-to="${currentStep + 1}"${currentStep >= flow.steps.length - 1 ? " disabled" : ""}>Next</button>`;
+  }
+
+  function render() {
+    const current = screens.get(state.id);
+    fillPickers();
+    const shell = current.kind === "auth" ? authShell
+      : current.kind === "public" ? publicDisplay
+      : current.role === "patient" ? patientShell : staffShell;
+    windowView.innerHTML = shell(current);
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+    announcement.textContent = `${mainRoles[current.role].label} · ${current.title}`;
+  }
+
+  function persist() {
+    const screen = screens.get(state.id);
+    Promise.resolve(globalThis.openai?.setWidgetState?.({
+      modelContent: { workspace: mainRoles[screen.role].label, screen: screen.title, walkthrough: walkthroughs[state.walkthrough]?.label ?? null },
+      privateContent: { ...state }
+    })).catch(() => {});
+  }
+
+  function restore(snapshot) {
+    const saved = snapshot?.privateContent;
+    if (!screens.has(saved?.id)) return;
+    state.id = saved.id;
+    state.walkthrough = walkthroughs[saved.walkthrough]?.steps.some(([, id]) => id === state.id) ? saved.walkthrough : "";
+    if (mainRoles[saved.staffRole]?.nav) state.staffRole = saved.staffRole;
+    if (orderReviews[saved.orderFrom]) state.orderFrom = saved.orderFrom;
+  }
+
+  function showNotice(message) {
+    notice.hidden = !message;
+    notice.textContent = message ?? "";
+  }
+
+  function navigate(id, { feedback, focusScreen = false } = {}) {
+    const target = screens.get(id);
+    if (!target) return;
+    if (id === "d-sign-orders" && orderReviews[state.id]) state.orderFrom = state.id;
+    if (!walkthroughs[state.walkthrough]?.steps.some(([, step]) => step === id)) state.walkthrough = "";
+    state.id = id;
+    if (target.role !== "shared" && mainRoles[target.role].nav) state.staffRole = target.role;
+    render();
+    showNotice(feedback);
+    if (focusScreen) {
+      (windowView.querySelector(".main-view h1, .auth-shell h1, .display-shell h1") ?? screenPicker).scrollIntoView({ block: "nearest" });
+      const focusTarget = windowView.querySelector("main input:not([readonly]), main .page-head button, .auth-shell input, .auth-shell button");
+      (focusTarget ?? screenPicker).focus({ preventScroll: true });
+    }
+    persist();
+  }
+
+  function filterTable(container) {
+    const query = container.querySelector("[data-table-query]")?.value.trim().toLocaleLowerCase() ?? "";
+    const choice = container.querySelector("[data-table-state]")?.value ?? "";
+    const rows = Array.from(container.querySelectorAll("tr[data-row]"));
+    for (const row of rows) row.hidden = !row.dataset.query.includes(query) || (choice && choice !== row.dataset.state);
+    const count = rows.filter((row) => !row.hidden).length;
+    container.querySelector("[data-no-rows]").hidden = count !== 0;
+    container.querySelector("[data-row-count]").textContent = `${count} shown`;
+  }
+
+  function retainField(input) {
+    if (input.getAttribute("aria-invalid") === "true" && input.validity.valid) {
+      input.removeAttribute("aria-invalid");
+      input.form.querySelector("[data-validation-error]").hidden = true;
+    }
+    if (!input.name || input.type === "password") return;
+    if (!drafts.has(state.id)) drafts.set(state.id, new Map());
+    const currentDraft = drafts.get(state.id);
+    currentDraft.set(input.name, input.type === "checkbox" ? input.checked : input.value);
+  }
+
+  function confirmForm(form, button) {
+    const invalid = Array.from(form.elements).find((control) => control.willValidate && !control.validity.valid);
+    const error = form.querySelector("[data-validation-error]");
+    error.hidden = !invalid;
+    if (invalid) {
+      invalid.setAttribute("aria-invalid", "true");
+      error.textContent = `${invalid.name}. ${invalid.validationMessage}`;
+      invalid.focus();
+      return;
+    }
+    const current = screens.get(state.id);
+    const choice = current.choice;
+    const selection = choice ? new FormData(form).get(choice.field) : null;
+    const target = choice?.targets[selection] ?? button.dataset.screen;
+    if (target) {
+      drafts.delete(current.id);
+      navigate(target, { feedback: button.dataset.feedback, focusScreen: true });
+    } else showNotice(button.dataset.feedback);
+  }
+
+  rolePicker.innerHTML = Object.entries(mainRoles).map(([role, data]) =>
+    `<option value="${escape(role)}">${escape(data.label)}</option>`
+  ).join("");
+  flowPicker.innerHTML = '<option value="">Select a walkthrough</option>' + Object.entries(walkthroughs).map(([id, flow]) =>
+    `<option value="${escape(id)}">${escape(flow.label)}</option>`
+  ).join("");
+  rolePicker.addEventListener("change", () => {
+    state.walkthrough = "";
+    navigate(mainRoles[rolePicker.value].home);
+  });
+  screenPicker.addEventListener("change", () => {
+    state.walkthrough = "";
+    navigate(screenPicker.value);
+  });
+  flowPicker.addEventListener("change", () => {
+    state.walkthrough = flowPicker.value;
+    const flow = walkthroughs[state.walkthrough];
+    if (flow) navigate(flow.steps[0][1]);
+    else {
+      showNotice();
+      fillPickers();
+      persist();
+    }
+  });
+  root.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button || button.disabled) return;
+    if (button.hasAttribute("data-confirm-form")) {
+      confirmForm(button.closest("[data-preview-form]"), button);
+      return;
+    }
+    if (button.hasAttribute("data-flow-to")) {
+      const step = walkthroughs[state.walkthrough]?.steps[Number(button.dataset.flowTo)];
+      if (step) {
+        navigate(step[1]);
+        flowSteps.querySelector("[data-flow-step]")?.focus();
+      }
+      return;
+    }
+    if (button.dataset.screen) navigate(button.dataset.screen, { feedback: button.dataset.feedback, focusScreen: true });
+    else if (button.dataset.feedback) showNotice(button.dataset.feedback);
+  });
+  root.addEventListener("input", (event) => {
+    if (event.target.matches("[data-table-query]")) filterTable(event.target.closest("[data-worklist]"));
+    if (event.target.closest("[data-preview-form]")) retainField(event.target);
+  });
+  root.addEventListener("change", (event) => {
+    if (event.target.matches("[data-flow-step]")) {
+      navigate(event.target.value);
+      flowSteps.querySelector("[data-flow-step]")?.focus();
+    }
+    if (event.target.matches("[data-table-state]")) filterTable(event.target.closest("[data-worklist]"));
+    if (event.target.closest("[data-preview-form]")) retainField(event.target);
+  });
+  root.addEventListener("submit", (event) => {
+    if (event.target.matches("[data-preview-form]")) event.preventDefault();
+  });
+  root.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing || !event.target.matches('input:not([type="checkbox"])')) return;
+    const form = event.target.closest("[data-preview-form]");
+    const button = form?.querySelector("[data-confirm-form]");
+    if (!button) return;
+    event.preventDefault();
+    confirmForm(form, button);
+  });
+  globalThis.addEventListener("openai:set_globals", (event) => {
+    restore(event.detail?.globals?.widgetState);
+    render();
+  });
+
+  restore(globalThis.openai?.widgetState);
+  render();
+
+  if (globalThis.Tweak) {
+    const previewSettings = { density: "standard", portal: "phone" };
+    const tweak = new globalThis.Tweak({
+      container: root,
+      onChange: () => {
+        root.style.setProperty("--cell-pad", previewSettings.density === "compact" ? "8px" : "12px");
+        root.style.setProperty("--portal-width", previewSettings.portal === "phone" ? "420px" : "640px");
+      }
+    });
+    tweak.addSelect(previewSettings, "density", { label: "Staff table density", options: [{ label: "Standard", value: "standard" }, { label: "Compact", value: "compact" }] });
+    tweak.addSelect(previewSettings, "portal", { label: "Patient portal width", options: [{ label: "Phone", value: "phone" }, { label: "Tablet", value: "tablet" }] });
+  }
+})();
+</script>

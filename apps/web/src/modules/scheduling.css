@@ -1,0 +1,16 @@
+.scheduling-board { display: grid; gap: 1rem; }
+.scheduling-toolbar { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+.scheduling-filters { display: flex; align-items: end; flex-wrap: wrap; width: auto; }
+.scheduling-filters label { min-width: min(100%, 10rem); }
+.scheduling-fields { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.scheduling-table .scheduling-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scheduling-selection { border-top: 3px solid var(--color-teal); }
+.scheduling-empty { padding: 1.3rem .75rem; background: var(--color-mist); border-radius: 7px; color: var(--ink-muted); }
+.scheduling-status { white-space: nowrap; background: #e7eef0; color: #425963; }
+.scheduling-status.booked, .scheduling-status.called { background: #e7effc; color: #254f8c; }
+.scheduling-status.arrived, .scheduling-status.in_service, .scheduling-status.completed, .scheduling-status.done { background: #daf0e6; color: #1e5c3f; }
+.scheduling-status.waiting, .scheduling-status.skipped { background: #fbede0; color: #81420c; }
+.scheduling-status.cancelled, .scheduling-status.no_show { background: #fce9e6; color: #812a22; }
+.scheduling-patient-results { display: grid; gap: .4rem; }
+.scheduling-patient-results li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .62rem 0; border-top: 1px solid var(--border); }
+.scheduling-patient-results small { display: block; color: var(--ink-muted); }

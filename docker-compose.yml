@@ -1,0 +1,56 @@
+name: onedose
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-onedose}
+      POSTGRES_DB: ${POSTGRES_DB:-onedose}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run pnpm setup:env first}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  storage:
+    image: chrislusf/seaweedfs:4.56
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-onedose-local}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?Run pnpm setup:env first}
+      S3_BUCKET: ${S3_BUCKET:-onedose-files}
+    ports:
+      - "127.0.0.1:${S3_PORT:-9000}:8333"
+    volumes:
+      - objectdata:/data
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    profiles: ["local-mail"]
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  pgdata:
+  redisdata:
+  objectdata:
+
+
