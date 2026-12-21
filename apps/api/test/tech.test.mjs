@@ -181,24 +181,34 @@ test("general audit keeps actor and action without report text or diagnostic ref
   assert.ok(rows.every(({ user_id, patient_id, details }) => user_id && patient_id === null && Object.keys(details).length === 0));
 });
 
-test("attention tracks unresolved tickets within the actor's support scope", async () => {
+test("attention distinguishes unclaimed tickets from assigned work within the actor's support scope", async () => {
   const attention = `${path}/attention`;
   expectStatus(await call("GET", attention), 401);
   expectStatus(await call("GET", attention, "temporary"), 403);
-  const count = async (actor) => expectStatus(await call("GET", attention, actor), 200).total;
-  assert.equal(await count("foreign"), 0);
-  assert.equal(await count("reporter"), 1);
-  assert.equal(await count("colleague"), 1);
-  assert.equal(await count("admin"), 2);
+  const count = async (actor, total, unclaimed) =>
+    assert.deepEqual(expectStatus(await call("GET", attention, actor), 200), { total, unclaimed });
+  await count("foreign", 0, 0);
+  await count("reporter", 1, 1);
+  await count("colleague", 1, 1);
+  await count("admin", 2, 2);
   expectStatus(await change(ticket, "tech", action("claim", 8)), 200);
-  assert.equal(await count("reporter"), 1);
+  await count("reporter", 1, 0);
+  await count("tech", 2, 1);
+  const queue = expectStatus(await call("GET", `${path}?scope=queue&status=unclaimed`, "tech"), 200);
+  assert.deepEqual(queue.tickets.map(({ id }) => id), [blocked]);
+  const mine = expectStatus(await call("GET", `${path}?status=unclaimed`, "reporter"), 200);
+  assert.equal(mine.total, 0);
+  expectStatus(await change(blocked, "tech", action("claim", 1)), 200);
+  await count("tech", 2, 0);
+  expectStatus(await change(blocked, "tech", action("release", 2)), 200);
+  await count("tech", 2, 1);
   expectStatus(await change(ticket, "tech", action("resolve", 9, { message: "Restored the training printer." })), 200);
-  assert.equal(await count("reporter"), 0);
-  assert.equal(await count("tech"), 1);
+  await count("reporter", 0, 0);
+  await count("tech", 1, 1);
   expectStatus(await change(ticket, "reporter", action("close", 10)), 200);
-  assert.equal(await count("reporter"), 0);
+  await count("reporter", 0, 0);
   expectStatus(await change(ticket, "reporter", action("reopen", 11, { message: "The issue came back." })), 200);
-  assert.equal(await count("reporter"), 1);
+  await count("reporter", 1, 1);
 });
 
 test("demo workspaces are populated, facility scoped, and preserve progress on reseed", async () => {

@@ -68,8 +68,10 @@ export class TechServices {
 
   async attention(actor: SessionUser) {
     requireReporter(actor);
-    const { rows: [summary] } = await this.db.query<{ total: number }>(`
-      SELECT count(*)::int AS total FROM tech_ticket
+    const { rows: [summary] } = await this.db.query<{ total: number; unclaimed: number }>(`
+      SELECT count(*)::int AS total,
+        count(*) FILTER (WHERE status='open' AND assignee_id IS NULL)::int AS unclaimed
+      FROM tech_ticket
       WHERE facility_id=$1 AND status IN ('open','in_progress') AND ($3 OR reporter_id=$2)
     `, [actor.facility.id, actor.id, canTriageTechnicalIssue(actor.role, actor.permissions)]);
     return summary!;
@@ -84,7 +86,12 @@ export class TechServices {
         ${ticketRows}
         WHERE t.facility_id=$1
           AND CASE $3 WHEN 'mine' THEN t.reporter_id=$2 WHEN 'assigned' THEN t.assignee_id=$2 ELSE true END
-          AND ($4='all' OR (CASE WHEN $4='active' THEN t.status IN ('open','in_progress') ELSE t.status=$4 END))
+          AND CASE $4
+            WHEN 'all' THEN true
+            WHEN 'active' THEN t.status IN ('open','in_progress')
+            WHEN 'unclaimed' THEN t.status='open' AND t.assignee_id IS NULL
+            ELSE t.status=$4
+          END
           AND ($5='' OR strpos(lower(concat_ws(' ', 'TS-' || t.ticket_no, t.title, r.username, t.error_reference)),lower($5)) > 0)
       ), page AS (
         SELECT * FROM matches ORDER BY CASE impact WHEN 'blocked' THEN 0 WHEN 'degraded' THEN 1 ELSE 2 END,

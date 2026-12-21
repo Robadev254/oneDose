@@ -31,7 +31,8 @@ export function TechWorkspace({ user }: { user: SessionUser }) {
   const canTriage = canTriageTechnicalIssue(user.role, user.permissions);
   const location = useLocation();
   const [params] = useSearchParams();
-  const status = params.get("status") === "active" || canTriage ? "active" : "all";
+  const requestedStatus = params.get("status");
+  const status = requestedStatus === "unclaimed" ? "unclaimed" : requestedStatus === "active" || canTriage ? "active" : "all";
   return <Routes>
     <Route index element={<Worklist key={location.key} scope={scope} user={user} canTriage={canTriage} initialStatus={status} />} />
     <Route path="new" element={<ReportIssue />} />
@@ -71,6 +72,7 @@ function Worklist({ scope, user, canTriage, initialStatus }: { scope: Scope; use
         </select></label>}
         <label>Status<select value={status} onChange={(event) => { setStatus(event.currentTarget.value); setPage(1); }}>
           <option value="active">Active</option><option value="all">All statuses</option>
+          <option value="unclaimed">Unclaimed</option>
           {Object.entries(ticketStatuses).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
         </select></label>
         <button type="submit" className="primary-link">Search</button>

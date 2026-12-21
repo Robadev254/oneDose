@@ -67,7 +67,7 @@ For an existing local database, run `pnpm db:seed:workflows` after applying migr
 | Billing and reports | Open `DEMO-INV-04` to review the consultation charge and cash receipt. Use **Reports** for period totals and CSV exports. |
 | Inpatient and tasks | Reserve a bed for `DEMO-CASE-05`. Open the stay for `DEMO-CASE-07` to see completed care task history and create a new task. |
 | Inventory | Record a goods receipt against approved order `DEMO-PO-01` or view the receipt on `DEMO-PO-02`. |
-| Tech Services | Open the pulsing support indicator, then claim and resolve **Training label printer offline**. The pulse stops when your queue has no unresolved tickets. |
+| Tech Services | Open the pulsing Support badge, then claim **Training label printer offline**. The badge settles when your queue has no unclaimed tickets. |
 | Notifications | Filter the simulated deliveries by status. |
 | Patient Portal preview | Sign in as the demo administrator to view a fictional patient's appointments, released result, invoice and account. The preview displays a fixed training snapshot. |
 

@@ -123,17 +123,18 @@ h2 { font-size: 1.12rem; letter-spacing: -.025em; font-weight: 700; }
   min-width: 1.3rem;
   padding: .13rem .3rem;
   border-radius: 1rem;
-  background: #8e253d;
+  background: var(--color-navy);
   color: white;
   text-align: center;
 }
+.ticket-attention-active .ticket-attention-count { background: #8e253d; }
 @keyframes ticket-heartbeat {
   0%, 26%, 52%, 100% { transform: scale(1); }
-  13% { transform: scale(1.22); }
-  39% { transform: scale(1.15); }
+  13% { transform: scale(1.08); }
+  39% { transform: scale(1.05); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .ticket-attention-active svg { animation: ticket-heartbeat 1.9s ease-in-out infinite; }
+  .ticket-attention-active { animation: ticket-heartbeat 1.9s ease-in-out infinite; }
 }
 @media (max-width: 760px) {
   .topbar-end { gap: .4rem; justify-content: flex-end; flex: 1; }

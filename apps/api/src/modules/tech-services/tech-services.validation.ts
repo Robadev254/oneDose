@@ -20,7 +20,7 @@ export function ticketFilters(query: Record<string, unknown>) {
   return {
     query: query.query === undefined ? "" : trimmed(query.query, "Search", 120, false),
     scope: select(query.scope ?? "mine", "Ticket scope", ["mine", "assigned", "queue"]),
-    status: select(query.status ?? "active", "Ticket status", ["active", "open", "in_progress", "resolved", "closed", "all"]),
+    status: select(query.status ?? "active", "Ticket status", ["active", "unclaimed", "open", "in_progress", "resolved", "closed", "all"]),
   };
 }
 
