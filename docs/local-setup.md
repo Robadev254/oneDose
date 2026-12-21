@@ -70,7 +70,7 @@ Run `pnpm db:seed:workflows` after migrating a local development database. The c
 | Billing and reporting | `DEMO-INV-04` has a KES consultation charge and a recorded cash payment. |
 | Admissions and tasks | `DEMO-CASE-05` awaits bed reservation. `DEMO-CASE-07` occupies `DEMO-OBS-01` and has a completed care task. |
 | Stores | `DEMO-PO-01` is ready for receipt. `DEMO-PO-02` has a posted goods receipt. |
-| Tech Services | **Training label printer offline** starts unclaimed. Claiming the last unclaimed ticket stops the Support badge's heartbeat. Returning a ticket to the queue restores it. |
+| Tech Services | **Training label printer offline** starts unclaimed. Its **Assigned to** field and red status badge pulse in turn. Claiming the ticket clears its alert. |
 | Notifications | Sample deliveries cover queued, sent, failed and cancelled states. |
 | Patient Portal preview | The demo administrator can browse a fictional appointment, released result, invoice and account. |
 

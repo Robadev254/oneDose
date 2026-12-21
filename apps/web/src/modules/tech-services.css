@@ -19,6 +19,25 @@
 .support-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .support-update { border-top: 1px solid var(--border, #d6dee6); padding-top: .8rem; min-width: 0; }
 .support-update > * { margin: .15rem 0; }
+.support-unclaimed-status {
+  background: #8e253d;
+  color: #fff;
+}
+.support-pulse-assignee {
+  display: inline-block;
+  font-weight: 650;
+}
+@keyframes support-ticket-heartbeat {
+  0%, 22%, 50%, 100% { transform: scale(1); }
+  11% { transform: scale(1.08); }
+  33% { transform: scale(1.05); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .support-pulse-assignee, .support-pulse-status {
+    animation: support-ticket-heartbeat 2.4s ease-in-out infinite;
+  }
+  .support-pulse-status { animation-delay: 1.2s; }
+}
 @media (max-width: 440px) {
   .support-topbar-link span { display: none; }
   .support-topbar-link { min-height: 44px; min-width: 44px; }

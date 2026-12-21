@@ -21,9 +21,22 @@ const historyActions: Record<TicketAction, string> = {
 type Scope = readonly string[];
 type Command = ReturnType<typeof commandFor>;
 
-function TicketStatus({ status }: { status: TechTicket["status"] }) {
-  const tone = status === "resolved" || status === "closed" ? "status-active" : "neutral";
-  return <span className={`pill ${tone}`}>{ticketStatuses[status]}</span>;
+function isUnclaimed(ticket: TechTicket) {
+  return ticket.status === "open" && ticket.assigneeId === null;
+}
+
+function TicketStatus({ ticket, pulse }: { ticket: TechTicket; pulse: boolean }) {
+  if (isUnclaimed(ticket)) {
+    return <span className={`pill support-unclaimed-status${pulse ? " support-pulse-status" : ""}`}>Unclaimed</span>;
+  }
+  const tone = ticket.status === "resolved" || ticket.status === "closed" ? "status-active" : "neutral";
+  return <span className={`pill ${tone}`}>{ticketStatuses[ticket.status]}</span>;
+}
+
+function TicketAssignee({ ticket, pulse }: { ticket: TechTicket; pulse: boolean }) {
+  return pulse
+    ? <span className="support-pulse-assignee">Unassigned</span>
+    : (ticket.assignee ?? "Unassigned");
 }
 
 export function TechWorkspace({ user }: { user: SessionUser }) {
@@ -52,6 +65,7 @@ function Worklist({ scope, user, canTriage, initialStatus }: { scope: Scope; use
     queryFn: ({ signal }) => requestApi<{ tickets: TechTicket[]; total: number }>(`${ticketApi}?${params}`, { signal }),
     gcTime: 0,
   });
+  const pulsingTicketId = result.data?.tickets.find(isUnclaimed)?.id;
   function onSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = ehrFormText(new FormData(event.currentTarget), "query");
@@ -86,8 +100,9 @@ function Worklist({ scope, user, canTriage, initialStatus }: { scope: Scope; use
           <tbody>{result.data.tickets.map((ticket) => <tr key={ticket.id}>
             <td><Link className="back-link" to={`tickets/${ticket.id}`}>{ticket.title}</Link>
               <small className="identity-table-detail">{ticket.reference} · {techAreas[ticket.area]}{canTriage && ` · ${ticket.reporter}`}</small></td>
-            <td>{ticketImpacts[ticket.impact]}</td><td><TicketStatus status={ticket.status} /></td>
-            <td>{ticket.assignee ?? "Unassigned"}</td><td>{ehrDateTime(ticket.updatedAt, user.facility.timezone)}</td>
+            <td>{ticketImpacts[ticket.impact]}</td><td><TicketStatus ticket={ticket} pulse={ticket.id === pulsingTicketId} /></td>
+            <td><TicketAssignee ticket={ticket} pulse={ticket.id === pulsingTicketId} /></td>
+            <td>{ehrDateTime(ticket.updatedAt, user.facility.timezone)}</td>
           </tr>)}</tbody>
         </table>
       </div>}
@@ -191,6 +206,7 @@ function TicketDetail({ ticketId, scope, user, canTriage }: {
     gcTime: 0,
   });
   const { ticket, events, total } = detail.data ?? {};
+  const pulse = Boolean(ticket && isUnclaimed(ticket));
   const formatTime = (time: string) => ehrDateTime(time, user.facility.timezone);
 
   return <div className="page-stack">
@@ -200,14 +216,14 @@ function TicketDetail({ ticketId, scope, user, canTriage }: {
     {!detail.isError && ticket && <>
       <section className="panel identity-panel support-stack">
         <header className="panel-header"><div><p className="ehr-help">{ticket.reference}</p><h1>{ticket.title}</h1></div>
-          <TicketStatus status={ticket.status} />
+          <TicketStatus ticket={ticket} pulse={pulse} />
           <button type="button" className="secondary-action" disabled={detail.isFetching} onClick={() => void detail.refetch()}>Refresh</button>
         </header>
         <dl className="support-grid support-facts">
           <div><dt>Affected area</dt><dd>{techAreas[ticket.area]}</dd></div>
           <div><dt>Impact</dt><dd>{ticketImpacts[ticket.impact]}</dd></div>
           <div><dt>Reported by</dt><dd>{ticket.reporter} · {formatTime(ticket.createdAt)}</dd></div>
-          <div><dt>Assigned to</dt><dd>{ticket.assignee ?? "Unassigned"}</dd></div>
+          <div><dt>Assigned to</dt><dd><TicketAssignee ticket={ticket} pulse={pulse} /></dd></div>
         </dl>
         <p className="support-text">{ticket.description}</p>
         {ticket.errorReference && <p>Error reference <span className="support-reference">{ticket.errorReference}</span></p>}
