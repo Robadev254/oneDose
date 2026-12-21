@@ -40,6 +40,24 @@ export function canTriageTechnicalIssue(role: string, permissions: readonly stri
   return (role === "tech" && permissions.includes("tech_services")) || (role === "admin" && permissions.includes("admin"));
 }
 
+export const notificationStatuses = { queued: "Queued", sent: "Sent", failed: "Failed", cancelled: "Cancelled" } as const;
+export const notificationChannels = { in_app: "In app", email: "Email", sms: "SMS" } as const;
+
+export interface NotificationLogEntry {
+  id: string;
+  channel: keyof typeof notificationChannels;
+  template: string;
+  status: keyof typeof notificationStatuses;
+  createdAt: string;
+}
+
+export interface DemoPortalSnapshot {
+  patient: { name: string; reference: string; email: string };
+  appointments: { department: string; startsAt: string; status: string }[];
+  results: { title: string; releasedAt: string; summary: string }[];
+  invoices: { reference: string; status: string; currency: string; total: number; paid: number }[];
+}
+
 export type ModuleGroup = "Front office" | "Clinical" | "Departments" | "Operations" | "System";
 
 interface ModuleDefinition {
@@ -115,8 +133,8 @@ export const modules = [
   },
   {
     id: "notifications", title: "Notifications", group: "System", phase: 2, roles: ["admin", "manager"],
-    description: "Review queued reminders, delivery status, and templates.",
-    views: ["Delivery queue", "Templates", "Preferences"],
+    description: "Monitor support alerts and notification delivery statuses.",
+    views: ["Support alerts", "Delivery queue"],
   },
   {
     id: "tech-services", title: "Tech Services", group: "System", phase: 1,

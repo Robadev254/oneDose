@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Building2, KeyRound, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { Building2, KeyRound, LayoutDashboard, LogOut, Menu, Wrench, X } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { canReportTechnicalIssue } from "@onedose/shared";
 import type { Module, ModuleGroup } from "@onedose/shared";
@@ -8,6 +8,8 @@ import type { SessionUser } from "../lib/identity";
 import { moduleIcons } from "./module-icons";
 import { techArea, techReportRoute } from "../lib/tech-services";
 import { PlatformStatus } from "./platform-status";
+import { TicketAttention } from "./ticket-attention";
+import { demoPortalRoute, useDemoPortal } from "../modules/demo-portal";
 import { StaffWorkspaceBoundary, TechnicalFailureNotice } from "./technical-failure";
 
 const groups: readonly ModuleGroup[] = ["Front office", "Clinical", "Departments", "Operations", "System"];
@@ -31,6 +33,7 @@ export function WorkspaceShell({ user, signingOut, onSignOut, signOutError }: {
   const [menuOpen, setMenuOpen] = useState(false);
   const currentModules = visibleModules(user);
   const canReport = canReportTechnicalIssue(user.role);
+  const { data: portal } = useDemoPortal(user);
   const { pathname } = useLocation();
   const issue = { area: techArea(pathname.split("/")[2] ?? ""), reference: null };
   const closeMenu = () => setMenuOpen(false);
@@ -54,6 +57,9 @@ export function WorkspaceShell({ user, signingOut, onSignOut, signOutError }: {
               <section className="nav-group" key={group} aria-label={group}>
                 <p>{group}</p>
                 {entries.map((module) => <ModuleLink key={module.id} module={module} onNavigate={closeMenu} />)}
+                {group === "System" && portal?.snapshot && <NavLink className="nav-link" to={demoPortalRoute} onClick={closeMenu}>
+                  <moduleIcons.portal size={17} strokeWidth={1.6} aria-hidden="true" /> Patient Portal preview
+                </NavLink>}
               </section>
             );
           })}
@@ -86,7 +92,11 @@ export function WorkspaceShell({ user, signingOut, onSignOut, signOutError }: {
             </div>
           </div>
           <div className="topbar-end">
-            {canReport && <Link className="secondary-action support-topbar-link" to={techReportRoute} state={issue}>Report a problem</Link>}
+            {canReport && <TicketAttention user={user} />}
+            {canReport && <Link className="secondary-action support-topbar-link" to={techReportRoute} state={issue}
+              aria-label="Report a problem" title="Report a problem">
+              <Wrench size={17} aria-hidden="true" /><span>Report a problem</span>
+            </Link>}
             <PlatformStatus />
             <div className="signed-in-user">
               <strong>{user.username}</strong>

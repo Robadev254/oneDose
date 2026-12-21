@@ -19,6 +19,11 @@ class TechServicesController {
     return this.support.tickets(signedIn(req), ticketFilters(filters), pageOffset(filters.page));
   }
 
+  @Get("attention")
+  attention(@Req() req: IdentityRequest) {
+    return this.support.attention(signedIn(req));
+  }
+
   @Post()
   @UseGuards(IdentityMutationGuard)
   create(@Req() req: IdentityRequest, @Body() body: unknown) {

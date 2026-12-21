@@ -95,6 +95,51 @@ h2 { font-size: 1.12rem; letter-spacing: -.025em; font-weight: 700; }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: #b27a14; }
 .status-dot.on { background: #177745; }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ticket-attention {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  padding: .36rem .62rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--color-navy);
+  font-size: .78rem;
+  font-weight: 650;
+}
+.ticket-attention:hover { background: var(--color-mist); }
+.ticket-attention-active { color: #8e253d; background: #fff1f3; border-color: #dca7b3; }
+.ticket-attention-active:hover { background: #ffe5ea; }
+.ticket-attention-count {
+  min-width: 1.3rem;
+  padding: .13rem .3rem;
+  border-radius: 1rem;
+  background: #8e253d;
+  color: white;
+  text-align: center;
+}
+@keyframes ticket-heartbeat {
+  0%, 26%, 52%, 100% { transform: scale(1); }
+  13% { transform: scale(1.22); }
+  39% { transform: scale(1.15); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticket-attention-active svg { animation: ticket-heartbeat 1.9s ease-in-out infinite; }
+}
+@media (max-width: 760px) {
+  .topbar-end { gap: .4rem; justify-content: flex-end; flex: 1; }
+  .topbar:has(.ticket-attention) .facility, .ticket-attention-label { display: none; }
+}
+
 .main-content { width: 100%; max-width: 1480px; margin: 0 auto; padding: clamp(1rem, 3vw, 2rem); }
 .page-stack { display: grid; gap: 1.35rem; }
 .page-header, .section-header, .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .65rem; }

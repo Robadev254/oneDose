@@ -14,7 +14,7 @@ psql -X --dbname=onedose_prod --username=onedose_owner \
   --set=runtime_role=onedose_api --file=infra/postgres/runtime-grants.sql
 ```
 
-Add host, port and PostgreSQL authentication settings for your instance. Use a PostgreSQL service configuration or password prompt to keep credentials out of command arguments. Reapply the grants after migration `0018_staff_password_recovery.sql` so the runtime can use the recovery and rate-limit tables. The grants include a column-level grant on certain reference tables because PostgreSQL requires an update privilege for row locks. [PostgreSQL SELECT permissions](https://www.postgresql.org/docs/16/sql-select.html).
+Add host, port and PostgreSQL authentication settings for your instance. Use a PostgreSQL service configuration or password prompt to keep credentials out of command arguments. Reapply the grants after migration `0019_demo_workspaces.sql` so the runtime can read the notification delivery queue. The grants include a column-level grant on certain reference tables because PostgreSQL requires an update privilege for row locks. [PostgreSQL SELECT permissions](https://www.postgresql.org/docs/16/sql-select.html).
 
 Provision production facility and role records from approved data under the migration account before running `pnpm db:admin` with the intended facility code. The synthetic seed is restricted to local development and test. Store database backups and the registration encryption key separately and test restoration together.
 

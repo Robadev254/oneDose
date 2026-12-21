@@ -19,6 +19,10 @@
 .support-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .support-update { border-top: 1px solid var(--border, #d6dee6); padding-top: .8rem; min-width: 0; }
 .support-update > * { margin: .15rem 0; }
+@media (max-width: 440px) {
+  .support-topbar-link span { display: none; }
+  .support-topbar-link { min-height: 44px; min-width: 44px; }
+}
 @media (max-width: 620px) {
   .topbar-end:has(.support-topbar-link) .platform-status { display: none; }
   .support-topbar-link { font-size: .75rem; white-space: nowrap; }

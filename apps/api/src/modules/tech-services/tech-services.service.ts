@@ -66,6 +66,15 @@ function nextState(ticket: TicketState, actor: SessionUser, triage: boolean, { a
 export class TechServices {
   constructor(private readonly db: Database) {}
 
+  async attention(actor: SessionUser) {
+    requireReporter(actor);
+    const { rows: [summary] } = await this.db.query<{ total: number }>(`
+      SELECT count(*)::int AS total FROM tech_ticket
+      WHERE facility_id=$1 AND status IN ('open','in_progress') AND ($3 OR reporter_id=$2)
+    `, [actor.facility.id, actor.id, canTriageTechnicalIssue(actor.role, actor.permissions)]);
+    return summary!;
+  }
+
   async tickets(actor: SessionUser, filters: ReturnType<typeof ticketFilters>, offset: number) {
     requireReporter(actor);
     const triage = canTriageTechnicalIssue(actor.role, actor.permissions);

@@ -2,7 +2,7 @@
 
 OneDose is a hospital management system for small and mid-sized Kenyan facilities. Staff work in a shared, facility-scoped patient record from registration and check-in through consultation, diagnostics, dispensing, billing, and inpatient care. Each workspace follows the staff member’s role. The dashboard shows activity from the signed-in facility, including arrivals, appointments, queues, bed occupancy, and collections where the role permits access.
 
-OneDose currently supports local development and workflow training with fictional records. The patient portal, electronic medication administration records, insurer claims, and external payment and diagnostic integrations remain planned. See the [department phase review](docs/phase-review.md) for the current scope and remaining work.
+OneDose currently supports local development and workflow training with fictional records, including a Patient Portal preview for administrators. Live patient accounts, electronic medication administration records, insurer claims, and external payment and diagnostic integrations remain planned. See the [department phase review](docs/phase-review.md) for the current scope and remaining work.
 
 ## Run OneDose locally
 
@@ -55,7 +55,7 @@ The [local setup guide](docs/local-setup.md) covers port conflicts, password rec
 
 ## Explore the demo workflows
 
-For an existing local database, run `pnpm db:seed:workflows` after applying migrations. It adds six fictional patient cases and preserves their progress on later runs. Search for `DEMO-CASE` in Patient Directory. For appointments and queues, select the date when the cases were seeded.
+For an existing local database, run `pnpm db:seed:workflows` after applying migrations. It adds seven fictional patient cases and preserves their progress on later runs. Search for `DEMO-CASE` in Patient Directory. For same-day bookings and queues, select the date when the cases were seeded.
 
 | Workspace | What to try |
 | --- | --- |
@@ -65,9 +65,11 @@ For an existing local database, run `pnpm db:seed:workflows` after applying migr
 | Radiology | Schedule the signed imaging order for `DEMO-CASE-03`. |
 | Pharmacy | Review the signed training prescription for `DEMO-CASE-04` and check the available lots. |
 | Billing and reports | Open `DEMO-INV-04` to review the consultation charge and cash receipt. Use **Reports** for period totals and CSV exports. |
-| Inpatient and tasks | Review the signed admission request for `DEMO-CASE-05` and reserve a bed in the requested ward. |
-| Inventory | Open approved purchase order `DEMO-PO-01` and record a goods receipt. |
-| Tech Services | Claim the open **Training label printer offline** ticket. |
+| Inpatient and tasks | Reserve a bed for `DEMO-CASE-05`. Open the stay for `DEMO-CASE-07` to see completed care task history and create a new task. |
+| Inventory | Record a goods receipt against approved order `DEMO-PO-01` or view the receipt on `DEMO-PO-02`. |
+| Tech Services | Open the pulsing support indicator, then claim and resolve **Training label printer offline**. The pulse stops when your queue has no unresolved tickets. |
+| Notifications | Filter the simulated deliveries by status. |
+| Patient Portal preview | Sign in as the demo administrator to view a fictional patient's appointments, released result, invoice and account. The preview displays a fixed training snapshot. |
 
 Use `pnpm db:seed` for the base demo catalogue and reference records. The workflow seed includes those records.
 
@@ -99,4 +101,5 @@ Use the relevant HTTP suite for changes to a department, for example `pnpm test:
 - [Documentation index](docs/README.md)
 - [System design](docs/1dose-system-design.md) and [interactive screen atlas](docs/1dose-workspaces.html)
 - [Implementation plan](docs/implementation-plan.md) and [security review](docs/security-review.md)
+- [AWS deployment guide](docs/aws-deployment.md) for the staff app, private database, recovery email, and an Amplify-hosted public site
 - [Production runbook](docs/production-runbook.md) for facility provisioning, database privileges, HTTPS, and release checks

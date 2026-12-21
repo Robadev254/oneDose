@@ -13,7 +13,8 @@ GRANT SELECT ON schema_migration, facility, department, role, app_user, staff, p
     audit_log, pharmacy_review_event, payer_price_list, invoice, invoice_line, payment, billing_shift, billing_credit, tech_ticket, tech_ticket_event,
     ward, bed, admission, bed_transfer, inpatient_request, inpatient_transfer, inpatient_handoff,
     inpatient_discharge, task, inpatient_task_event, inpatient_command, inpatient_custody_claim,
-    supplier, purchase_order, purchase_order_line, inventory_goods_receipt, inventory_adjustment, inventory_batch_event, inventory_command TO :"runtime_role";
+    supplier, purchase_order, purchase_order_line, inventory_goods_receipt, inventory_adjustment, inventory_batch_event, inventory_command,
+    notification, demo_portal_snapshot TO :"runtime_role";
 
 GRANT INSERT, UPDATE ON app_user, identity_session, identity_login_attempt,
     patient, next_of_kin, appointment, visit, queue_ticket, scheduling_queue_counter, encounter_note, allergy,

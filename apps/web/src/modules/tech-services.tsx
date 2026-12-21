@@ -2,7 +2,7 @@ import { canTriageTechnicalIssue, techAreas } from "@onedose/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Link, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Pagination } from "../components/pagination";
 import { ApiError, commandFor, requestApi, requestError } from "../lib/api";
 import { ehrDateTime, ehrFormText } from "../lib/ehr";
@@ -29,17 +29,20 @@ function TicketStatus({ status }: { status: TechTicket["status"] }) {
 export function TechWorkspace({ user }: { user: SessionUser }) {
   const scope = [...techKey, user.facility.id, user.id];
   const canTriage = canTriageTechnicalIssue(user.role, user.permissions);
+  const location = useLocation();
+  const [params] = useSearchParams();
+  const status = params.get("status") === "active" || canTriage ? "active" : "all";
   return <Routes>
-    <Route index element={<Worklist scope={scope} user={user} canTriage={canTriage} />} />
+    <Route index element={<Worklist key={location.key} scope={scope} user={user} canTriage={canTriage} initialStatus={status} />} />
     <Route path="new" element={<ReportIssue />} />
     <Route path="tickets/:ticketId" element={<TicketRoute scope={scope} user={user} canTriage={canTriage} />} />
     <Route path="*" element={<WorkspaceUnavailable />} />
   </Routes>;
 }
 
-function Worklist({ scope, user, canTriage }: { scope: Scope; user: SessionUser; canTriage: boolean }) {
+function Worklist({ scope, user, canTriage, initialStatus }: { scope: Scope; user: SessionUser; canTriage: boolean; initialStatus: string }) {
   const [mode, setMode] = useState(canTriage ? "queue" : "mine");
-  const [status, setStatus] = useState(canTriage ? "active" : "all");
+  const [status, setStatus] = useState(initialStatus);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const params = new URLSearchParams({ scope: mode, status, query: search, page: String(page) });

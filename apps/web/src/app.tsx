@@ -18,7 +18,9 @@ import { Billing } from "./modules/billing";
 import { Diagnostics } from "./modules/diagnostics";
 import { Ehr } from "./modules/ehr";
 import { Administration } from "./modules/identity";
-import { ModuleWorkspace, WorkspaceUnavailable } from "./modules/module-workspace";
+import { WorkspaceUnavailable } from "./modules/module-workspace";
+import { DemoPortal, demoPortalKey, demoPortalRoute } from "./modules/demo-portal";
+import { Notifications, notificationsKey } from "./modules/notifications";
 import { inventoryKey, reportsKey } from "./lib/inventory";
 import { InventoryWorkspace } from "./modules/inventory";
 import { LiveReports } from "./modules/live-reports";
@@ -42,7 +44,7 @@ export function App() {
 
   async function setSession(user: SessionUser | null) {
     await client.cancelQueries({ queryKey: sessionKey });
-    await Promise.all([identityKey, registrationKey, schedulingKey, ehrKey, pharmacyKey, billingKey, diagnosticsKey, techKey, inpatientKey, inventoryKey, reportsKey].map(async (queryKey) => {
+    await Promise.all([identityKey, registrationKey, schedulingKey, ehrKey, pharmacyKey, billingKey, diagnosticsKey, techKey, inpatientKey, inventoryKey, reportsKey, notificationsKey, demoPortalKey].map(async (queryKey) => {
       await client.cancelQueries({ queryKey });
       client.removeQueries({ queryKey });
     }));
@@ -114,13 +116,12 @@ export function App() {
   const canTasks = available.some((module) => module.id === "tasks") && ["doctor","nurse"].includes(user.role);
   const canDispense = available.some((module) => module.id === "pharmacy") && user.role === "pharmacist";
   const canBill = available.some((module) => module.id === "billing") && ["billing", "admin"].includes(user.role);
-  const inPortal = user.role === "patient" && available.some((module) => module.id === "portal");
 
   return (
     <Routes>
       <Route path="/sign-in" element={<Navigate to="/" replace />} />
       <Route element={<WorkspaceShell key={`${user.facility.id}:${user.id}`} user={user} signingOut={logout.isPending} onSignOut={signOut} signOutError={signOutError} />}>
-        <Route index element={inPortal ? <Navigate to="/modules/portal" replace /> : <Dashboard user={user} />} />
+        <Route index element={<Dashboard user={user} />} />
         <Route path="/change-password" element={<PasswordChange onChanged={() => setSession(null)} />} />
         <Route path="/modules/admin" element={canManage
           ? <Administration user={user} onFacilityChange={onFacilityChange} />
@@ -153,7 +154,9 @@ export function App() {
         <Route path="/modules/tech-services/*" element={canReportTechnicalIssue(user.role)
           ? <TechWorkspace key={`${user.facility.id}:${user.id}`} user={user} />
           : <WorkspaceUnavailable />} />
-        <Route path="/modules/:id" element={<ModuleWorkspace user={user} />} />
+        <Route path="/modules/notifications" element={available.some(({ id }) => id === "notifications") && ["admin", "manager"].includes(user.role)
+          ? <Notifications key={`${user.facility.id}:${user.id}`} user={user} /> : <WorkspaceUnavailable />} />
+        <Route path={demoPortalRoute} element={canManage ? <DemoPortal user={user} /> : <WorkspaceUnavailable />} />
         <Route path="*" element={<WorkspaceUnavailable />} />
       </Route>
     </Routes>

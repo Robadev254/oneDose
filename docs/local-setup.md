@@ -58,7 +58,7 @@ Run `pnpm dev`, then open [OneDose](http://localhost:5173). Sign in as `admin` o
 
 ## Load department training cases
 
-Run `pnpm db:seed:workflows` after migrating a local development database. The command adds six fictional records in **OneDose Demo Facility** and links them to worklists using the facility date at installation. Search for `DEMO-CASE` in Patient Directory. Use an existing account with access to the relevant department or create a training account in **Administration → Users**. Accounts with usernames starting with `onedose-fixture-` are disabled and identify staff who recorded the earlier steps in these cases.
+Run `pnpm db:seed:workflows` after migrating a local development database. The command adds seven fictional patient cases in **OneDose Demo Facility** and uses the facility date at installation. Search for `DEMO-CASE` in Patient Directory. Use an existing account with access to the relevant department or create a training account in **Administration → Users**. Accounts starting with `onedose-fixture-` are disabled and identify staff who recorded earlier steps.
 
 | Workspace | Case to open |
 | --- | --- |
@@ -68,9 +68,11 @@ Run `pnpm db:seed:workflows` after migrating a local development database. The c
 | Radiology | `DEMO-CASE-03` has a signed imaging order awaiting scheduling. |
 | Pharmacy | `DEMO-CASE-04` has a signed training prescription awaiting review. |
 | Billing and reporting | `DEMO-INV-04` has a KES consultation charge and a recorded cash payment. |
-| Admissions | `DEMO-CASE-05` has a signed request awaiting bed reservation. |
-| Stores | `DEMO-PO-01` is approved and ready for a goods receipt. |
-| Tech Services | **Training label printer offline** is open and ready to claim. |
+| Admissions and tasks | `DEMO-CASE-05` awaits bed reservation. `DEMO-CASE-07` occupies `DEMO-OBS-01` and has a completed care task. |
+| Stores | `DEMO-PO-01` is ready for receipt. `DEMO-PO-02` has a posted goods receipt. |
+| Tech Services | **Training label printer offline** starts open. Claiming it keeps the heartbeat active. Resolving it clears the heartbeat when no other unresolved tickets are visible. |
+| Notifications | Sample deliveries cover queued, sent, failed and cancelled states. |
+| Patient Portal preview | The demo administrator can browse a fictional appointment, released result, invoice and account. |
 
 Rerunning the command preserves progress on the cases. To repeat the scenarios from the start, seed a fresh development database.
 

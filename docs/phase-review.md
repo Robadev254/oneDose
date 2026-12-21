@@ -13,7 +13,9 @@ This review checks the completed increments against their delivery scope and map
 | Diagnostics | Signed-order worklists, nurse and laboratory custody, printable specimen labels, independent lab verification, signed imaging reports, release history, critical flags and doctor acknowledgement and follow-up | External lab or PACS interfaces, facility printer validation, automated escalation, and patient release |
 | Inpatient and Tasks | Admission request, reservation and arrival, ward board, accepted transfers and handoffs, signed discharge, bed cleaning, task assignment and history | Structured placement rules, eMAR, medication reconciliation, automated escalation and patient release |
 | Inventory and Reporting | Purchase orders, supplier receipts, stock adjustments and reversals, quarantine and recall, live facility reports and CSV | Multi-location transfers, external procure-to-pay, automated reports and integrated refunds |
-| Tech Services | Staff error reporting, facility queue, assignment, updates, resolution, reopening and safe API error references | Facilities provide an external support channel for outages |
+| Tech Services | Staff error reporting, facility queue, assignment, updates, resolution, reopening, safe API error references, and a role-scoped unresolved-ticket indicator | Facilities provide an external support channel for outages |
+| Notifications | Support alerts and a facility delivery queue with status filters and fictional delivery records | External delivery, managed templates, and delivery preferences |
+| Patient Portal | Administrator preview of a fictional patient's appointments, released results, invoice and account | Verified patient sign-in, proxy access, and live record release |
 
 Use [implementation plan](implementation-plan.md) for the remaining increments and [security review](security-review.md) for deployment controls. The [system design](1dose-system-design.md) and original [design inputs](../docs1/files) remain references for planned scope.
 

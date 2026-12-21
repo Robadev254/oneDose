@@ -91,10 +91,12 @@ try {
   if (seed) {
     if (remaining.length) throw new Error("Run pnpm db:migrate before seeding.");
     const sql = await readFile(new URL("../seeds/development.sql", import.meta.url), "utf8");
-    const workflows = seedWorkflows ? await readFile(new URL("../seeds/workflows.sql", import.meta.url), "utf8") : null;
+    const workflows = seedWorkflows ? await Promise.all(
+      ["workflows.sql", "demo-workspaces.sql"].map((name) => readFile(new URL(`../seeds/${name}`, import.meta.url), "utf8")),
+    ) : [];
     await transaction(async () => {
       await client.query(sql);
-      if (workflows) await client.query(workflows);
+      for (const scenario of workflows) await client.query(scenario);
     });
     console.log(seedWorkflows ? "Synthetic department scenarios are ready in the DEMO facility." : "Synthetic development data is ready.");
   } else if (bootstrap && admin) {

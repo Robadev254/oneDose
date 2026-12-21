@@ -47,7 +47,7 @@ export class Database implements OnModuleDestroy {
     try {
       const result = await this.pool.query<{ ready: boolean }>(`
         SELECT EXISTS (
-          SELECT 1 FROM schema_migration WHERE name = '0018_staff_password_recovery.sql'
+          SELECT 1 FROM schema_migration WHERE name = '0019_demo_workspaces.sql'
         ) AS ready
       `);
       return result.rows[0]?.ready === true;

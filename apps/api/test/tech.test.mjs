@@ -12,7 +12,7 @@ const accounts = [
   ["reporter", "doctor", "DEMO", false], ["colleague", "nurse", "DEMO", false],
   ["tech", "tech", "DEMO", false], ["cover", "tech", "DEMO", false], ["admin", "admin", "DEMO", false],
   ["patient", "patient", "DEMO", false], ["temporary", "tech", "DEMO", true],
-  ["foreign", "tech", "TECH-OTHER", false],
+  ["foreign", "tech", "TECH-OTHER", false], ["foreignAdmin", "admin", "TECH-OTHER", false],
 ];
 let db;
 let ticket;
@@ -41,6 +41,7 @@ function action(action, revision, fields = {}) {
 
 before(async () => {
   db = await harness.start({
+    restrictedRuntime: true,
     overrides: { REGISTRATION_DATA_KEY: randomBytes(32).toString("hex") },
     fixtures: async (database) => {
       const { hashPassword } = await import("../dist/modules/identity/password.js");
@@ -178,4 +179,54 @@ test("general audit keeps actor and action without report text or diagnostic ref
   assert.equal(rows.filter(({ action }) => action === "tech_services.comment").length, 1);
   assert.equal(rows.filter(({ action }) => action === "tech_services.reported").length, 1);
   assert.ok(rows.every(({ user_id, patient_id, details }) => user_id && patient_id === null && Object.keys(details).length === 0));
+});
+
+test("attention tracks unresolved tickets within the actor's support scope", async () => {
+  const attention = `${path}/attention`;
+  expectStatus(await call("GET", attention), 401);
+  expectStatus(await call("GET", attention, "temporary"), 403);
+  const count = async (actor) => expectStatus(await call("GET", attention, actor), 200).total;
+  assert.equal(await count("foreign"), 0);
+  assert.equal(await count("reporter"), 1);
+  assert.equal(await count("colleague"), 1);
+  assert.equal(await count("admin"), 2);
+  expectStatus(await change(ticket, "tech", action("claim", 8)), 200);
+  assert.equal(await count("reporter"), 1);
+  expectStatus(await change(ticket, "tech", action("resolve", 9, { message: "Restored the training printer." })), 200);
+  assert.equal(await count("reporter"), 0);
+  assert.equal(await count("tech"), 1);
+  expectStatus(await change(ticket, "reporter", action("close", 10)), 200);
+  assert.equal(await count("reporter"), 0);
+  expectStatus(await change(ticket, "reporter", action("reopen", 11, { message: "The issue came back." })), 200);
+  assert.equal(await count("reporter"), 1);
+});
+
+test("demo workspaces are populated, facility scoped, and preserve progress on reseed", async () => {
+  const portal = "portal/preview";
+  const notifications = "notifications";
+  assert.deepEqual(expectStatus(await call("GET", portal, "admin"), 200), { snapshot: null });
+  await harness.databaseCommand("seed-workflows");
+  expectStatus(await call("GET", notifications), 401);
+  expectStatus(await call("GET", notifications, "reporter"), 403);
+  expectStatus(await call("GET", `${notifications}?status=unknown`, "admin"), 400);
+  const deliveries = expectStatus(await call("GET", notifications, "admin"), 200);
+  assert.equal(deliveries.total, 4);
+  assert.ok(deliveries.items.every((delivery) => !Object.hasOwn(delivery, "userId")));
+  const failed = expectStatus(await call("GET", `${notifications}?status=failed`, "admin"), 200);
+  assert.deepEqual(failed.items.map(({ status }) => status), ["failed"]);
+  assert.equal(expectStatus(await call("GET", notifications, "foreignAdmin"), 200).total, 0);
+  expectStatus(await call("GET", portal, "tech"), 403);
+  assert.deepEqual(expectStatus(await call("GET", portal, "foreignAdmin"), 200), { snapshot: null });
+  const { snapshot } = expectStatus(await call("GET", portal, "admin"), 200);
+  assert.equal(snapshot.patient.reference, "DEMO-CASE-07");
+  assert.ok([snapshot.appointments, snapshot.results, snapshot.invoices].every((items) => items.length === 1));
+
+  const { tickets } = expectStatus(await call("GET", `${path}?scope=queue&query=Training+label+printer`, "admin"), 200);
+  const [seededTicket] = tickets;
+  expectStatus(await change(seededTicket.id, "admin", action("claim", 1)), 200);
+  await harness.databaseCommand("seed-workflows");
+  const preserved = expectStatus(await call("GET", `${path}/${seededTicket.id}`, "admin"), 200);
+  assert.equal(preserved.ticket.status, "in_progress");
+  assert.deepEqual(expectStatus(await call("GET", notifications, "admin"), 200), deliveries);
+  assert.deepEqual(expectStatus(await call("GET", portal, "admin"), 200).snapshot, snapshot);
 });
