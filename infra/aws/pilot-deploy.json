@@ -1,0 +1,96 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "GitHub Actions can deploy the OneDose pilot through a restricted SSM command.",
+  "Parameters": {
+    "PilotInstanceId": {
+      "Type": "AWS::EC2::Instance::Id"
+    },
+    "GitHubSubject": {
+      "Type": "String",
+      "Default": "repo:Robadev254@121495354/oneDose@1504520570:ref:refs/heads/main",
+      "AllowedValues": [
+        "repo:Robadev254@121495354/oneDose@1504520570:ref:refs/heads/main",
+        "repo:Robadev254/oneDose:ref:refs/heads/main"
+      ]
+    }
+  },
+  "Resources": {
+    "DeployDocument": {
+      "Type": "AWS::SSM::Document",
+      "Properties": {
+        "Name": "OneDoseDeployPilot",
+        "DocumentType": "Command",
+        "UpdateMethod": "NewVersion",
+        "Content": {
+          "schemaVersion": "2.2",
+          "description": "Deploy the current main commit using the operator-installed OneDose release script.",
+          "parameters": {
+            "ReleaseSha": {
+              "type": "String",
+              "interpolationType": "ENV_VAR",
+              "allowedPattern": "^[a-f0-9]{40}$"
+            }
+          },
+          "mainSteps": [{
+            "action": "aws:runShellScript",
+            "name": "deployPilot",
+            "precondition": { "StringEquals": ["platformType", "Linux"] },
+            "inputs": {
+              "timeoutSeconds": "900",
+              "runCommand": [
+                "exec /usr/local/sbin/onedose-deploy-pilot \"$SSM_ReleaseSha\""
+              ]
+            }
+          }]
+        }
+      }
+    },
+    "DeployRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [{
+            "Effect": "Allow",
+            "Principal": {
+              "Federated": { "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com" }
+            },
+            "Action": "sts:AssumeRoleWithWebIdentity",
+            "Condition": {
+              "StringEquals": {
+                "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                "token.actions.githubusercontent.com:sub": { "Ref": "GitHubSubject" }
+              }
+            }
+          }]
+        },
+        "Policies": [{
+          "PolicyName": "DeployOneDosePilot",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "ssm:SendCommand",
+                "Resource": [
+                  { "Fn::Sub": "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:document/${DeployDocument}" },
+                  { "Fn::Sub": "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/${PilotInstanceId}" }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": "ssm:GetCommandInvocation",
+                "Resource": "*",
+                "Condition": { "StringEquals": { "aws:RequestedRegion": { "Ref": "AWS::Region" } } }
+              }
+            ]
+          }
+        }]
+      }
+    }
+  },
+  "Outputs": {
+    "DeployRoleArn": { "Value": { "Fn::GetAtt": ["DeployRole", "Arn"] } },
+    "PilotInstanceId": { "Value": { "Ref": "PilotInstanceId" } }
+  }
+}

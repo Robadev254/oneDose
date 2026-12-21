@@ -13,6 +13,7 @@
 | [Security review](security-review.md) | Track all 20 requested controls and their verification status. |
 | [AWS deployment](aws-deployment.md) | Set up the staff app, private PostgreSQL, SES recovery email, and a public site on Amplify Hosting. |
 | [AWS pilot handoff](aws-pilot-handoff.md) | Resume the deployed pilot and see which workflows have been verified. |
+| [Automatic AWS pilot deployment](aws-pilot-autodeploy.md) | Build and deploy pushes to main after GitHub Actions checks pass. |
 | [Production runbook](production-runbook.md) | Prepare and verify the HTTPS and database deployment. |
 
 The [system design](1dose-system-design.md) contains the deeper workflow research and screen inventory. The [interactive screen atlas](1dose-workspaces.html) is the visual reference, including separate Laboratory and Radiology roles and two diagnostic walkthroughs and the admission-to-discharge walkthrough. The original specifications and design assets are in [docs1](../docs1/files). Numbered [SQL migrations](../apps/api/migrations) and runnable [API tests](../apps/api/test) describe current behavior.

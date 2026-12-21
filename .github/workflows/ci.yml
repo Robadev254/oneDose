@@ -73,3 +73,54 @@ jobs:
       - run: pnpm test:tech-services
       - run: docker exec "${{ job.services.postgres.id }}" createdb -U onedose onedose_security_test
       - run: pnpm test:security
+
+  deploy-aws-pilot:
+    name: Deploy AWS pilot
+    needs: build-and-migrate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_PILOT_DEPLOY_ROLE_ARN != '' && vars.AWS_PILOT_INSTANCE_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: onedose-aws-pilot
+      cancel-in-progress: false
+    permissions:
+      id-token: write
+    env:
+      AWS_PILOT_INSTANCE_ID: ${{ vars.AWS_PILOT_INSTANCE_ID }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6.3.3
+        with:
+          aws-region: eu-north-1
+          role-to-assume: ${{ vars.AWS_PILOT_DEPLOY_ROLE_ARN }}
+          role-session-name: github-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Build and deploy on EC2
+        shell: bash
+        run: |
+          command_id=$(aws ssm send-command --document-name OneDoseDeployPilot \
+            --instance-ids "$AWS_PILOT_INSTANCE_ID" --timeout-seconds 120 \
+            --parameters "ReleaseSha=$GITHUB_SHA" --query 'Command.CommandId' --output text)
+          echo "SSM command $command_id for $GITHUB_SHA"
+
+          for attempt in {1..110}; do
+            if ! status=$(aws ssm get-command-invocation --command-id "$command_id" \
+              --instance-id "$AWS_PILOT_INSTANCE_ID" --query Status --output text 2>&1); then
+              if [[ "$status" == *InvocationDoesNotExist* ]]; then
+                sleep 10
+                continue
+              fi
+              printf '%s\n' "$status" >&2
+              exit 1
+            fi
+            case "$status" in
+              Pending|InProgress|Delayed|Cancelling) sleep 10 ;;
+              *)
+                aws ssm get-command-invocation --command-id "$command_id" \
+                  --instance-id "$AWS_PILOT_INSTANCE_ID" \
+                  --query '{Status:StatusDetails,Output:StandardOutputContent,Errors:StandardErrorContent}' --output json
+                test "$status" = Success
+                exit
+                ;;
+            esac
+          done
+          echo "SSM command $command_id did not finish. Check Run Command in AWS." >&2
+          exit 1

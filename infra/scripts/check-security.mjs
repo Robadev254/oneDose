@@ -17,7 +17,8 @@ const credentialPatterns = [
   /\b(?:sk-proj-|sk-svcacct-|xox[baprs]-)[A-Za-z0-9_-]{20,}\b/,
   /\bAIza[A-Za-z0-9_-]{35}\b/,
   /\b(?:sk_live_|rk_live_)[A-Za-z0-9]{16,}\b/,
-  /\bsmtps?:\/\/[^\s/:@"']+:[^\s/@"']+@[^\s/"']+/i,
+  // Ignore the single documented example, including when scanning past revisions.
+  /\bsmtps?:\/\/(?!<encoded-user>:<encoded-password>@<regional-smtp-endpoint>:587\b)[^\s/:@"']+:[^\s/@"']+@[^\s/"']+/i,
 ];
 
 function git(args) {

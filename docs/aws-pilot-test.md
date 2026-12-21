@@ -37,6 +37,8 @@ Expect `{"status":"ready","database":"ready"}`. Open [OneDose](https://localhost
 
 ## 2. Deploy the release that contains the heartbeat
 
+For routine pushes, use the [automatic AWS pilot deployment](aws-pilot-autodeploy.md). Use the steps below when a release changes the database schema or database grants.
+
 Yesterday’s recorded release is `ec07c23265e9a4dbe474d69311aa33f2805d8587` with migrations through `0018`. To test the heartbeat and delivery queue, review the local changes, commit them, and make that commit available through the repository the EC2 deployment can read. Use the resulting commit SHA. The laptop’s seed database and its temporary `demo-*` logins are separate from the AWS pilot.
 
 1. In **RDS → Databases → onedose-pilot-db**, take a manual snapshot before the update. Wait for **Available**. Arrange a short window because a snapshot on this Single-AZ instance can briefly suspend I/O. [RDS snapshot documentation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_CreateSnapshot.html).
