@@ -8,6 +8,7 @@ import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
 import "./styles.css";
 import { App } from "./app";
+import { AppUpdateNotice } from "./components/app-update-notice";
 import { ApiError } from "./lib/api";
 import { sessionKey } from "./lib/identity";
 
@@ -30,6 +31,7 @@ createRoot(root).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <App />
+        <AppUpdateNotice />
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,

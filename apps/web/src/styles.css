@@ -243,6 +243,16 @@ button:disabled { cursor: default; opacity: .63; }
 .form-error, .identity-form .form-error, .sign-in-panel p.form-error { padding: .55rem .7rem; border-radius: 6px; background: #fce9e6; color: #812a22; }
 .form-success { padding: .55rem .7rem; border-radius: 6px; background: #daf0e6; color: #1e5c3f; }
 .page-error { margin-bottom: 1rem; }
+.app-update-notice {
+  position: fixed;
+  z-index: 6;
+  inset: auto 1rem 1rem auto;
+  display: grid;
+  justify-items: start;
+  gap: .65rem;
+  max-width: min(24rem, calc(100% - 2rem));
+  box-shadow: 0 5px 20px #0a254020;
+}
 .compact-search { display: flex; align-items: end; flex-wrap: wrap; }
 .compact-search label { flex: 1 1 13rem; }
 .table-scroll { width: 100%; min-width: 0; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
