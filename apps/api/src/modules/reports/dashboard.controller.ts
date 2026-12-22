@@ -40,8 +40,11 @@ export class DashboardController {
           AND start_at>=t.day::timestamp AT TIME ZONE $2 AND start_at<(t.day+1)::timestamp AT TIME ZONE $2),
         'flow', (SELECT jsonb_agg(jsonb_build_object('day', to_char(day, 'YYYY-MM-DD'), 'count', count) ORDER BY day) FROM flow),
         'queues', (SELECT coalesce(jsonb_agg(waiting ORDER BY waiting.count DESC, waiting.name), '[]') FROM (
-          SELECT d.name, count(*)::int AS count FROM queue_ticket q JOIN department d USING (facility_id, department_id)
-          WHERE q.facility_id=$1 AND q.service_day=t.day AND q.status='waiting' GROUP BY d.department_id, d.name
+          SELECT d.department_id AS "departmentId", d.name, count(*)::int AS count, min(q.created_at) AS "oldestTicketAt"
+          FROM queue_ticket q JOIN department d USING (facility_id, department_id)
+          JOIN visit v USING (facility_id, visit_id)
+          WHERE q.facility_id=$1 AND q.service_day=t.day AND q.status='waiting' AND v.status='open'
+          GROUP BY d.department_id, d.name
         ) waiting)
       ) END AS operations,
       CASE WHEN $4 THEN (SELECT jsonb_build_object('total', count(*)::int,

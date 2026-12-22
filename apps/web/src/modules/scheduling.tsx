@@ -155,7 +155,8 @@ function SchedulingBoard({ user, scope, options, queue = false }: {
   const client = useQueryClient();
   const location = useLocation();
   const [search, setSearch] = useSearchParams();
-  const [department, setDepartment] = useState("");
+  const selectedDepartment = search.get("departmentId");
+  const department = options.departments.find(({ id }) => id === selectedDepartment)?.id ?? "";
   const [page, setPage] = useState(1);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [notice, setNotice] = useState("");
@@ -194,6 +195,14 @@ function SchedulingBoard({ user, scope, options, queue = false }: {
     calling.reset();
   }
 
+  function updateFilter(key: "date" | "departmentId", value: string) {
+    const next = new URLSearchParams(search);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setSearch(next);
+    resetFilters();
+  }
+
   const time = (value: string) => schedulingTime(value, user.facility.timezone);
   const addPath = queue ? `${schedulingPath}/walk-in` : `${schedulingPath}/book?date=${date}`;
   const transitionNotice = (location.state as { notice?: string } | null)?.notice;
@@ -211,13 +220,12 @@ function SchedulingBoard({ user, scope, options, queue = false }: {
         <div className="scheduling-toolbar">
           <div className="identity-form scheduling-filters">
             <label>Date<input type="date" value={date} onChange={(event) => {
-              setSearch({ date: event.target.value || today });
-              resetFilters();
+              updateFilter("date", event.target.value || today);
             }} /></label>
-            <DepartmentSelect options={options} value={department} any onChange={(id) => { setDepartment(id); resetFilters(); }} />
+            <DepartmentSelect options={options} value={department} any onChange={(id) => updateFilter("departmentId", id)} />
           </div>
           <div className="form-actions">
-            <button className="secondary-action" type="button" onClick={() => { setSearch({ date: today }); resetFilters(); }}>Today</button>
+            <button className="secondary-action" type="button" onClick={() => updateFilter("date", today)}>Today</button>
             <button className="secondary-action" type="button" disabled={query.isFetching} onClick={() => void query.refetch()}>Refresh</button>
             {queue && date === today && <button className="primary-link" type="button"
               title={!department ? "Choose a department first" : undefined}

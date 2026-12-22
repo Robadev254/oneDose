@@ -9,7 +9,7 @@ import type { SessionUser } from "../lib/identity";
 import { displayBirthDate } from "../lib/registration";
 import {
   ehrDateTime, ehrFormText, ehrKey, ehrPath, ehrPatientName, ehrVisitApi, ehrVisitPath, ehrVisitStatus,
-  ehrVisitType, isEhrVisitWritable,
+  ehrVisitType, isEhrVisitWritable, vitalFields,
 } from "../lib/ehr";
 import type { EhrChart, EhrScope, EhrVisit } from "../lib/ehr";
 import { EhrAllergies, EhrVitals } from "./ehr-observations";
@@ -22,6 +22,7 @@ import { WorkspaceUnavailable } from "./module-workspace";
 import "./ehr.css";
 
 const chartViews = {
+  overview: "Overview",
   notes: "Clinical notes",
   vitals: "Vitals",
   allergies: "Allergies",
@@ -147,18 +148,23 @@ function VisitRoute({ scope, user }: { scope: EhrScope; user: SessionUser }) {
 function VisitChart({ visitId, scope, user }: { visitId: string; scope: EhrScope; user: SessionUser }) {
   const [params] = useSearchParams();
   const requestedView = params.get("view");
-  const view: ChartView = requestedView && Object.hasOwn(chartViews, requestedView) ? requestedView as ChartView : "notes";
+  const view: ChartView = requestedView && Object.hasOwn(chartViews, requestedView) ? requestedView as ChartView : "overview";
   const [notePage, setNotePage] = useState(1);
   const [vitalPage, setVitalPage] = useState(1);
   const [historyPage, setHistoryPage] = useState(1);
   const [notice, setNotice] = useState("");
   const [completing, setCompleting] = useState(false);
   const client = useQueryClient();
+  const chartPages = {
+    notePage: view === "notes" ? notePage : 1,
+    vitalPage: view === "vitals" ? vitalPage : 1,
+    historyPage: view === "history" ? historyPage : 1,
+  };
   const pageParams = new URLSearchParams({
-    notePage: String(notePage), vitalPage: String(vitalPage), historyPage: String(historyPage),
+    notePage: String(chartPages.notePage), vitalPage: String(chartPages.vitalPage), historyPage: String(chartPages.historyPage),
   });
   const chart = useQuery({
-    queryKey: [...scope, "chart", visitId, notePage, vitalPage, historyPage],
+    queryKey: [...scope, "chart", visitId, chartPages.notePage, chartPages.vitalPage, chartPages.historyPage],
     queryFn: ({ signal }) => requestApi<EhrChart>(`${ehrVisitApi(visitId)}?${pageParams}`, { signal }),
     gcTime: 0,
   });
@@ -236,12 +242,13 @@ function VisitChart({ visitId, scope, user }: { visitId: string; scope: EhrScope
       </header>
       <nav className="view-nav" aria-label="Patient chart">
         {(Object.keys(chartViews) as ChartView[]).map((tab) => (
-          <Link key={tab} to={tab === "notes" ? "?" : `?view=${tab}`} aria-current={view === tab ? "page" : undefined}>
+          <Link key={tab} to={tab === "overview" ? "?" : `?view=${tab}`} aria-current={view === tab ? "page" : undefined}>
             {chartViews[tab]}
           </Link>
         ))}
       </nav>
       {notice && <p role="status" className="form-success">{notice}</p>}
+      {view === "overview" && <VisitOverview chart={chart.data} timezone={timezone} />}
       {view === "notes" && <>
         <EhrNotes visit={visit} notes={notes} total={chart.data.noteTotal} page={notePage} onPage={setNotePage} user={user}
           onRecorded={(message) => onRecorded(message, "notes")} />
@@ -272,6 +279,71 @@ function VisitChart({ visitId, scope, user }: { visitId: string; scope: EhrScope
         onClose={() => setCompleting(false)} onConfirm={() => complete.mutate()}>
         <p>This records clinical completion. Existing drafts can still be signed, and signed notes can receive addenda.</p>
       </EhrConfirmation>}
+    </div>
+  );
+}
+
+function VisitOverview({ chart, timezone }: { chart: EhrChart; timezone: string }) {
+  const latestVitals = chart.vitals[0];
+  const recentNotes = chart.notes.slice(0, 3);
+  const recentVisits = chart.history.slice(0, 3);
+  return (
+    <div className="ehr-panel-grid">
+      <section className="panel identity-panel" aria-labelledby="overview-vitals">
+        <div className="panel-header">
+          <div>
+            <h2 id="overview-vitals">Latest vitals for this visit</h2>
+            {latestVitals && <p>
+              <time dateTime={latestVitals.takenAt}>{ehrDateTime(latestVitals.takenAt, timezone)}</time>
+              {latestVitals.recordedBy && ` · ${latestVitals.recordedBy}`}
+            </p>}
+          </div>
+          <Link to="?view=vitals" className="text-link">Open vitals</Link>
+        </div>
+        {latestVitals ? <dl className="ehr-overview-measurements">
+          {vitalFields.filter(({ key }) => latestVitals[key] !== null).map(({ key, label, unit }) => (
+            <div key={key}><dt>{label}</dt><dd>{latestVitals[key]} {unit}</dd></div>
+          ))}
+        </dl> : <p className="ehr-help">No measurements recorded for this visit.</p>}
+      </section>
+      <section className="panel identity-panel" aria-labelledby="overview-notes">
+        <div className="panel-header">
+          <h2 id="overview-notes">Recent clinical notes</h2>
+          <Link to="?view=notes" className="text-link">Open notes</Link>
+        </div>
+        {recentNotes.length ? <ul className="ehr-overview-list">
+          {recentNotes.map((note) => <li key={note.id}>
+            <div>
+              <strong>{note.kind === "nursing" ? "Nursing note" : "SOAP note"}{note.addendum && " · Addendum"}</strong>
+              <p className="ehr-help">
+                <time dateTime={note.createdAt}>{ehrDateTime(note.createdAt, timezone)}</time>
+                {note.authorName && ` · ${note.authorName}`}
+              </p>
+            </div>
+            <span className={`pill ${note.signedAt && note.latestVersion ? "status-active" : "neutral"}`}>
+              {note.signedAt ? (note.latestVersion ? "Signed" : "Superseded") : "Draft"}
+            </span>
+          </li>)}
+        </ul> : <p className="ehr-help">No clinical notes to display for this visit.</p>}
+      </section>
+      <section className="panel identity-panel" aria-labelledby="overview-visits">
+        <div className="panel-header">
+          <h2 id="overview-visits">Other recent visits</h2>
+          <Link to="?view=history" className="text-link">View full history</Link>
+        </div>
+        {recentVisits.length ? <ul className="ehr-overview-list">
+          {recentVisits.map((visit) => <li key={visit.id}>
+            <div>
+              <Link to={ehrVisitPath(visit.id)} className="text-link">{visit.visitNo}</Link>
+              <p className="ehr-help">
+                <time dateTime={visit.openedAt}>{ehrDateTime(visit.openedAt, timezone)}</time> · {ehrVisitType[visit.type]}
+                {visit.departmentName && visit.departmentName !== ehrVisitType[visit.type] && ` · ${visit.departmentName}`}
+              </p>
+            </div>
+            <VisitStatus visit={visit} />
+          </li>)}
+        </ul> : <p className="ehr-help">There are no other visits to display.</p>}
+      </section>
     </div>
   );
 }

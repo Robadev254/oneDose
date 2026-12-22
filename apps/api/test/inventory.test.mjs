@@ -244,7 +244,19 @@ test("dashboard shows live facility counts and restricts collection totals to au
   assert.equal(doctor.collections, null);
   assert.equal(doctor.operations.flow.length, 7);
   assert.ok(doctor.operations.arrivals >= 5);
-  assert.ok(doctor.operations.queues.some(({ name, count }) => name === "Outpatient" && count >= 1));
+  const outpatient = doctor.operations.queues.find(({ name }) => name === "Outpatient");
+  assert.ok(outpatient?.count >= 1);
+  const { rows: [queue] } = await db.query(`
+    SELECT d.department_id AS id, min(q.created_at) AS oldest
+    FROM queue_ticket q JOIN department d USING (facility_id, department_id)
+    JOIN visit v USING (facility_id, visit_id)
+    JOIN facility f USING (facility_id)
+    WHERE f.code='DEMO' AND d.name='Outpatient' AND q.status='waiting' AND v.status='open'
+      AND q.service_day=(now() AT TIME ZONE 'Africa/Nairobi')::date
+    GROUP BY d.department_id
+  `);
+  assert.equal(outpatient.departmentId, queue.id);
+  assert.equal(Date.parse(outpatient.oldestTicketAt), queue.oldest.getTime());
 
   const manager = await dashboard("manager");
   assert.deepEqual(manager.operations, doctor.operations);

@@ -10,6 +10,7 @@
 | [Database schema](database-schema.md) | Understand tables, relationships, provenance, and migration rules. |
 | [Implementation plan](implementation-plan.md) | Plan the remaining modules and define release gates. |
 | [Phase review](phase-review.md) | Check what the delivered phases support and identify remaining work. |
+| [HMS comparison](hms-comparison.md) | Compare OneDose workflows with other systems and review the priorities for improvement. |
 | [Security review](security-review.md) | Track all 20 requested controls and their verification status. |
 | [AWS deployment](aws-deployment.md) | Set up the staff app, private PostgreSQL, SES recovery email, and a public site on Amplify Hosting. |
 | [AWS pilot handoff](aws-pilot-handoff.md) | Resume the deployed pilot and see which workflows have been verified. |

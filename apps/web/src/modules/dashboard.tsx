@@ -6,13 +6,14 @@ import { moduleIcons } from "../components/module-icons";
 import { requestApi, requestError } from "../lib/api";
 import { visibleModules } from "../lib/identity";
 import type { SessionUser } from "../lib/identity";
+import { schedulingPath } from "../lib/scheduling";
 
 interface DashboardSummary {
   operations: {
     arrivals: number;
     booked: number;
     flow: { day: string; count: number }[];
-    queues: { name: string; count: number }[];
+    queues: { departmentId: string; name: string; count: number; oldestTicketAt: string }[];
   } | null;
   beds: { total: number; occupied: number } | null;
   collections: { currency: string; amount: string }[] | null;
@@ -20,9 +21,11 @@ interface DashboardSummary {
 
 const number = new Intl.NumberFormat(facilityDefaults.locale);
 const weekday = new Intl.DateTimeFormat(facilityDefaults.locale, { weekday: "short", timeZone: "UTC" });
+const duration = new Intl.NumberFormat(facilityDefaults.locale, { style: "unit", unit: "minute" });
 
 export function Dashboard({ user }: { user: SessionUser }) {
   const catalogue = visibleModules(user);
+  const canOpenQueues = catalogue.some(({ id }) => id === "scheduling");
   const summary = useQuery({
     queryKey: ["dashboard", user.facility.id, user.id],
     queryFn: ({ signal }) => requestApi<DashboardSummary>("dashboard/summary", { signal }),
@@ -84,12 +87,18 @@ export function Dashboard({ user }: { user: SessionUser }) {
         <section className="panel" aria-labelledby="department-queues">
           <div className="panel-header"><div><h2 id="department-queues">Department queues</h2><p>Waiting tickets today</p></div></div>
           {operations.queues.length === 0 ? <p>No patients are waiting.</p> : <ul className="queue-bars">
-            {operations.queues.map(({ name, count }) => (
-              <li key={name}>
-                <div><span>{name}</span><strong>{number.format(count)}</strong></div>
+            {operations.queues.map(({ departmentId, name, count, oldestTicketAt }) => (
+              <li key={departmentId}>
+                <div>
+                  {canOpenQueues
+                    ? <Link className="text-link" to={`${schedulingPath}/queues?departmentId=${encodeURIComponent(departmentId)}`}>{name}</Link>
+                    : <span>{name}</span>}
+                  <strong>{number.format(count)}</strong>
+                </div>
                 <div className="queue-track" aria-hidden="true">
                   <span className="teal" style={{ width: `${count / peakQueue * 100}%` }} />
                 </div>
+                <p className="queue-age">Oldest ticket {duration.format(Math.max(0, Math.floor((summary.dataUpdatedAt - Date.parse(oldestTicketAt)) / 60_000)))}</p>
               </li>
             ))}
           </ul>}

@@ -169,6 +169,7 @@ h2 { font-size: 1.12rem; letter-spacing: -.025em; font-weight: 700; }
 .patient-flow li:last-child .flow-bar { background: var(--color-teal); }
 .queue-bars { display: grid; gap: .64rem; list-style: none; padding: 0; margin: .8rem 0 .1rem; font-size: .82rem; }
 .queue-bars li > div:first-child { display: flex; justify-content: space-between; margin-bottom: .2rem; gap: .4rem; }
+.queue-age { color: var(--ink-muted); margin-top: .2rem; }
 .queue-track { height: 6px; background: #eaf0f2; border-radius: 7px; overflow: hidden; }
 .queue-track span { display: block; height: 100%; border-radius: inherit; }
 .queue-track .coral { background: var(--color-coral); }
