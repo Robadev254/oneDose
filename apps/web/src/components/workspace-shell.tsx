@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Building2, KeyRound, LayoutDashboard, LogOut, Menu, Wrench, X } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { canReportTechnicalIssue } from "@onedose/shared";
@@ -13,6 +13,17 @@ import { demoPortalRoute, useDemoPortal } from "../modules/demo-portal";
 import { StaffWorkspaceBoundary, TechnicalFailureNotice } from "./technical-failure";
 
 const groups: readonly ModuleGroup[] = ["Front office", "Clinical", "Departments", "Operations", "System"];
+const narrowWorkspace = "(max-width: 760px)";
+
+function subscribeToViewport(onChange: () => void) {
+  const media = window.matchMedia(narrowWorkspace);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function isNarrowWorkspace() {
+  return window.matchMedia(narrowWorkspace).matches;
+}
 
 function ModuleLink({ module, onNavigate }: { module: Module; onNavigate: () => void }) {
   const Icon = moduleIcons[module.id];
@@ -30,24 +41,54 @@ export function WorkspaceShell({ user, signingOut, onSignOut, signOutError }: {
   onSignOut: () => void;
   signOutError?: string;
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const narrow = useSyncExternalStore(subscribeToViewport, isNarrowWorkspace, () => false);
+  const [menuChoice, setMenuChoice] = useState<boolean | null>(null);
+  const menuOpen = menuChoice ?? !narrow;
+  const sidebar = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const mainContent = useRef<HTMLElement>(null);
+  const focusSidebarOnOpen = useRef(false);
   const currentModules = visibleModules(user);
   const canReport = canReportTechnicalIssue(user.role);
   const { data: portal } = useDemoPortal(user);
   const { pathname } = useLocation();
   const issue = { area: techArea(pathname.split("/")[2] ?? ""), reference: null };
-  const closeMenu = () => setMenuOpen(false);
+  useEffect(() => {
+    if (menuOpen && focusSidebarOnOpen.current) {
+      focusSidebarOnOpen.current = false;
+      sidebar.current?.focus();
+    }
+  }, [menuOpen]);
+
+  function toggleMenu() {
+    focusSidebarOnOpen.current = !menuOpen;
+    setMenuChoice(!menuOpen);
+  }
+
+  function onNavigate() {
+    if (narrow) {
+      setMenuChoice(false);
+      mainContent.current?.focus();
+    }
+  }
 
   return (
     <div className={`workspace ${menuOpen ? "menu-open" : ""}`}>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <aside className="sidebar" id="workspace-navigation">
-        <Link className="brand" to="/" onClick={closeMenu}>
+      <aside className="sidebar" id="workspace-navigation" ref={sidebar} hidden={!menuOpen} tabIndex={-1}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            setMenuChoice(false);
+            menuButton.current?.focus();
+          }
+        }}>
+        <Link className="brand" to="/" onClick={onNavigate}>
           <img src="/onedose-mark.svg" alt="" width="38" height="38" />
           <span>OneDose<small>Hospital management</small></span>
         </Link>
         <nav aria-label="Workspace navigation" className="sidebar-nav">
-          {user.role !== "patient" && <NavLink end className="nav-link" to="/" onClick={closeMenu}>
+          {user.role !== "patient" && <NavLink end className="nav-link" to="/" onClick={onNavigate}>
             <LayoutDashboard size={17} strokeWidth={1.6} aria-hidden="true" />
             Dashboard
           </NavLink>}
@@ -56,8 +97,8 @@ export function WorkspaceShell({ user, signingOut, onSignOut, signOutError }: {
             return entries.length === 0 ? null : (
               <section className="nav-group" key={group} aria-label={group}>
                 <p>{group}</p>
-                {entries.map((module) => <ModuleLink key={module.id} module={module} onNavigate={closeMenu} />)}
-                {group === "System" && portal?.snapshot && <NavLink className="nav-link" to={demoPortalRoute} onClick={closeMenu}>
+                {entries.map((module) => <ModuleLink key={module.id} module={module} onNavigate={onNavigate} />)}
+                {group === "System" && portal?.snapshot && <NavLink className="nav-link" to={demoPortalRoute} onClick={onNavigate}>
                   <moduleIcons.portal size={17} strokeWidth={1.6} aria-hidden="true" /> Patient Portal preview
                 </NavLink>}
               </section>
@@ -65,7 +106,7 @@ export function WorkspaceShell({ user, signingOut, onSignOut, signOutError }: {
           })}
         </nav>
         <div className="account-nav">
-          <NavLink className="nav-link" to="/change-password" onClick={closeMenu}>
+          <NavLink className="nav-link" to="/change-password" onClick={onNavigate}>
             <KeyRound size={17} strokeWidth={1.6} aria-hidden="true" /> Change password
           </NavLink>
           <button type="button" className="nav-link account-sign-out" onClick={onSignOut} disabled={signingOut}>
@@ -79,12 +120,13 @@ export function WorkspaceShell({ user, signingOut, onSignOut, signOutError }: {
             <button
               type="button"
               className="menu-toggle"
+              ref={menuButton}
               aria-label={menuOpen ? "Close workspace navigation" : "Open workspace navigation"}
               aria-expanded={menuOpen}
               aria-controls="workspace-navigation"
-              onClick={() => setMenuOpen(!menuOpen)}
+              onClick={toggleMenu}
             >
-              {menuOpen ? <X size={22} /> : <Menu size={22} />}
+              {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
             </button>
             <div className="facility">
               <Building2 size={17} strokeWidth={1.7} aria-hidden="true" />
@@ -104,7 +146,7 @@ export function WorkspaceShell({ user, signingOut, onSignOut, signOutError }: {
             </div>
           </div>
         </header>
-        <main id="main-content" tabIndex={-1} className="main-content">
+        <main id="main-content" ref={mainContent} tabIndex={-1} className="main-content">
           {signOutError && <p role="alert" className="form-error page-error">{signOutError}</p>}
           {canReport && <TechnicalFailureNotice />}
           <StaffWorkspaceBoundary canReport={canReport}><Outlet /></StaffWorkspaceBoundary>
