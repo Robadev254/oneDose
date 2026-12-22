@@ -4,6 +4,8 @@ import type { TechArea } from "@onedose/shared";
 export const techKey = ["tech-services"] as const;
 export const techRoute = "/modules/tech-services";
 export const techReportRoute = `${techRoute}/new`;
+export const techServicesRoute = `${techRoute}/services`;
+export const techTicketsRoute = `${techRoute}/tickets`;
 export const ticketApi = "tech-services/tickets";
 export const technicalFailureEvent = "onedose-technical-failure";
 

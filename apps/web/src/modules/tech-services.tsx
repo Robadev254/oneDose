@@ -2,14 +2,15 @@ import { canTriageTechnicalIssue, techAreas } from "@onedose/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Link, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Pagination } from "../components/pagination";
 import { ApiError, commandFor, requestApi, requestError } from "../lib/api";
 import { ehrDateTime, ehrFormText } from "../lib/ehr";
 import type { SessionUser } from "../lib/identity";
-import { techArea, techKey, techReference, techReportRoute, techRoute, ticketActions, ticketApi, ticketImpacts, ticketStatuses } from "../lib/tech-services";
+import { techArea, techKey, techReference, techRoute, techServicesRoute, techTicketsRoute, ticketActions, ticketApi, ticketImpacts, ticketStatuses } from "../lib/tech-services";
 import type { TechFailure, TechTicket, TechTicketDetails, TicketAction } from "../lib/tech-services";
 import { WorkspaceUnavailable } from "./module-workspace";
+import { SupportHome, SupportServices } from "./support-portal";
 import "./tech-services.css";
 
 const scopeLabels = { mine: "My reports", queue: "Facility queue", assigned: "Assigned to me" };
@@ -47,7 +48,11 @@ export function TechWorkspace({ user }: { user: SessionUser }) {
   const requestedStatus = params.get("status");
   const status = requestedStatus === "unclaimed" ? "unclaimed" : requestedStatus === "active" || canTriage ? "active" : "all";
   return <Routes>
-    <Route index element={<Worklist key={location.key} scope={scope} user={user} canTriage={canTriage} initialStatus={status} />} />
+    <Route index element={requestedStatus
+      ? <Navigate replace to={`${techTicketsRoute}${location.search}`} />
+      : <SupportHome canTriage={canTriage} />} />
+    <Route path="services" element={<SupportServices canTriage={canTriage} />} />
+    <Route path="tickets" element={<Worklist key={location.key} scope={scope} user={user} canTriage={canTriage} initialStatus={status} />} />
     <Route path="new" element={<ReportIssue />} />
     <Route path="tickets/:ticketId" element={<TicketRoute scope={scope} user={user} canTriage={canTriage} />} />
     <Route path="*" element={<WorkspaceUnavailable />} />
@@ -55,7 +60,7 @@ export function TechWorkspace({ user }: { user: SessionUser }) {
 }
 
 function Worklist({ scope, user, canTriage, initialStatus }: { scope: Scope; user: SessionUser; canTriage: boolean; initialStatus: string }) {
-  const [mode, setMode] = useState(canTriage ? "queue" : "mine");
+  const [mode, setMode] = useState<keyof typeof scopeLabels>(canTriage ? "queue" : "mine");
   const [status, setStatus] = useState(initialStatus);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -75,13 +80,14 @@ function Worklist({ scope, user, canTriage, initialStatus }: { scope: Scope; use
   }
 
   return <div className="page-stack">
-    <header className="page-header"><h1>Tech Services</h1><Link to={techReportRoute} className="primary-link">New report</Link></header>
+    <Link className="back-link" to={techRoute}>Back to ICT Support</Link>
+    <header className="page-header"><h1>Support tickets</h1><Link to={techServicesRoute} className="primary-link">Create now</Link></header>
     <section className="panel identity-panel support-stack">
-      <div className="panel-header"><h2>Support tickets</h2>
+      <div className="panel-header"><h2>{scopeLabels[mode]}</h2>
         <button type="button" className="secondary-action" disabled={result.isFetching} onClick={() => void result.refetch()}>Refresh</button></div>
       <form className="identity-form support-filters" onSubmit={onSearch}>
         <label>Find a ticket<input name="query" type="search" maxLength={120} placeholder="Ticket number, summary or error reference" /></label>
-        {canTriage && <label>Ticket view<select value={mode} onChange={(event) => { setMode(event.currentTarget.value); setPage(1); }}>
+        {canTriage && <label>Ticket view<select value={mode} onChange={(event) => { setMode(event.currentTarget.value as keyof typeof scopeLabels); setPage(1); }}>
           {Object.entries(scopeLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
         </select></label>}
         <label>Status<select value={status} onChange={(event) => { setStatus(event.currentTarget.value); setPage(1); }}>
@@ -98,7 +104,7 @@ function Worklist({ scope, user, canTriage, initialStatus }: { scope: Scope; use
         <table className="identity-table">
           <thead><tr><th scope="col">Ticket</th><th scope="col">Impact</th><th scope="col">Status</th><th scope="col">Assigned to</th><th scope="col">Updated</th></tr></thead>
           <tbody>{result.data.tickets.map((ticket) => <tr key={ticket.id}>
-            <td><Link className="back-link" to={`tickets/${ticket.id}`}>{ticket.title}</Link>
+            <td><Link className="back-link" to={`${techTicketsRoute}/${ticket.id}`}>{ticket.title}</Link>
               <small className="identity-table-detail">{ticket.reference} · {techAreas[ticket.area]}{canTriage && ` · ${ticket.reporter}`}</small></td>
             <td>{ticketImpacts[ticket.impact]}</td><td><TicketStatus ticket={ticket} pulse={ticket.id === pulsingTicketId} /></td>
             <td><TicketAssignee ticket={ticket} pulse={ticket.id === pulsingTicketId} /></td>
@@ -113,11 +119,12 @@ function Worklist({ scope, user, canTriage, initialStatus }: { scope: Scope; use
 
 function ReportIssue() {
   const location = useLocation();
+  const [params] = useSearchParams();
   const issue = location.state as Partial<TechFailure> | null;
-  return <ReportForm key={location.key} issue={issue} />;
+  return <ReportForm key={location.key} issue={issue} selectedArea={params.get("area")} />;
 }
 
-function ReportForm({ issue }: { issue: Partial<TechFailure> | null }) {
+function ReportForm({ issue, selectedArea }: { issue: Partial<TechFailure> | null; selectedArea: string | null }) {
   const client = useQueryClient();
   const navigate = useNavigate();
   const command = useRef<Command | null>(null);
@@ -128,7 +135,7 @@ function ReportForm({ issue }: { issue: Partial<TechFailure> | null }) {
     },
     onSuccess: ({ id }) => {
       void client.invalidateQueries({ queryKey: techKey });
-      navigate(`${techRoute}/tickets/${id}`, { replace: true, state: { reported: true } });
+      navigate(`${techTicketsRoute}/${id}`, { replace: true, state: { reported: true } });
     },
   });
 
@@ -142,14 +149,14 @@ function ReportForm({ issue }: { issue: Partial<TechFailure> | null }) {
   }
 
   return <div className="page-stack">
-    <Link className="back-link" to={techRoute}>Back to Tech Services</Link>
+    <Link className="back-link" to={techServicesRoute}>Back to support services</Link>
     <header className="page-header"><h1>Report a problem</h1></header>
     <section className="panel identity-panel">
       <form className="identity-form support-stack" onSubmit={submit}>
         <fieldset className="support-fields" disabled={mutation.isPending}>
           <label>Summary<input name="title" required maxLength={120} /></label>
           <div className="support-grid">
-            <label>Affected area<select name="area" defaultValue={techArea(issue?.area ?? "")}>
+            <label>Affected area<select name="area" defaultValue={techArea(selectedArea ?? issue?.area ?? "")}>
               {Object.entries(techAreas).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select></label>
             <label>Impact<select name="impact" defaultValue="routine">
@@ -164,7 +171,7 @@ function ReportForm({ issue }: { issue: Partial<TechFailure> | null }) {
             defaultValue={techReference(issue?.reference ?? null) ?? ""} /></label>
           <div className="support-actions">
             <button className="primary-link" type="submit">{mutation.isPending ? "Submitting…" : "Submit report"}</button>
-            <Link className="secondary-action" to={techRoute}>Cancel</Link>
+            <Link className="secondary-action" to={techServicesRoute}>Cancel</Link>
           </div>
         </fieldset>
         {mutation.isError && <p role="alert" className="form-error">{requestError(mutation.error)}</p>}
@@ -210,7 +217,7 @@ function TicketDetail({ ticketId, scope, user, canTriage }: {
   const formatTime = (time: string) => ehrDateTime(time, user.facility.timezone);
 
   return <div className="page-stack">
-    <Link className="back-link" to={techRoute}>Back to Tech Services</Link>
+    <Link className="back-link" to={techTicketsRoute}>Back to support tickets</Link>
     {detail.isPending && <p role="status">Loading ticket…</p>}
     {detail.isError && <p role="alert" className="form-error">{requestError(detail.error)}</p>}
     {!detail.isError && ticket && <>

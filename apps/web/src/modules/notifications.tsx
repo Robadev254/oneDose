@@ -8,7 +8,7 @@ import { useTicketAttention } from "../components/ticket-attention";
 import { requestApi, requestError } from "../lib/api";
 import { ehrDateTime } from "../lib/ehr";
 import type { SessionUser } from "../lib/identity";
-import { techRoute } from "../lib/tech-services";
+import { techTicketsRoute } from "../lib/tech-services";
 
 export const notificationsKey = ["notifications"] as const;
 
@@ -32,7 +32,7 @@ export function Notifications({ user }: { user: SessionUser }) {
           {support.isPending && <p role="status">Checking for unresolved tickets…</p>}
           {support.isError && <p role="alert">{requestError(support.error)}</p>}
         </div>
-        <Link className="secondary-action" to={`${techRoute}?status=active`}>Open support queue</Link>
+        <Link className="secondary-action" to={`${techTicketsRoute}?status=active`}>Open support queue</Link>
       </div>
     </section>
     <section className="panel identity-panel support-stack">
