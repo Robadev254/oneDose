@@ -44,25 +44,25 @@ export function WorkspaceShell({ user, signingOut, onSignOut, signOutError }: {
   const narrow = useSyncExternalStore(subscribeToViewport, isNarrowWorkspace, () => false);
   const [menuChoice, setMenuChoice] = useState<boolean | null>(null);
   const menuOpen = menuChoice ?? !narrow;
-  const sidebar = useRef<HTMLElement>(null);
-  const menuButton = useRef<HTMLButtonElement>(null);
+  const openMenuButton = useRef<HTMLButtonElement>(null);
+  const closeMenuButton = useRef<HTMLButtonElement>(null);
   const mainContent = useRef<HTMLElement>(null);
-  const focusSidebarOnOpen = useRef(false);
+  const focusMenuControl = useRef(false);
   const currentModules = visibleModules(user);
   const canReport = canReportTechnicalIssue(user.role);
   const { data: portal } = useDemoPortal(user);
   const { pathname } = useLocation();
   const issue = { area: techArea(pathname.split("/")[2] ?? ""), reference: null };
   useEffect(() => {
-    if (menuOpen && focusSidebarOnOpen.current) {
-      focusSidebarOnOpen.current = false;
-      sidebar.current?.focus();
+    if (focusMenuControl.current) {
+      focusMenuControl.current = false;
+      (menuOpen ? closeMenuButton : openMenuButton).current?.focus();
     }
   }, [menuOpen]);
 
-  function toggleMenu() {
-    focusSidebarOnOpen.current = !menuOpen;
-    setMenuChoice(!menuOpen);
+  function setMenu(open: boolean) {
+    focusMenuControl.current = true;
+    setMenuChoice(open);
   }
 
   function onNavigate() {
@@ -75,18 +75,30 @@ export function WorkspaceShell({ user, signingOut, onSignOut, signOutError }: {
   return (
     <div className={`workspace ${menuOpen ? "menu-open" : ""}`}>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <aside className="sidebar" id="workspace-navigation" ref={sidebar} hidden={!menuOpen} tabIndex={-1}
+      <aside className="sidebar" id="workspace-navigation" hidden={!menuOpen}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             event.preventDefault();
-            setMenuChoice(false);
-            menuButton.current?.focus();
+            setMenu(false);
           }
         }}>
-        <Link className="brand" to="/" onClick={onNavigate}>
-          <img src="/onedose-mark.svg" alt="" width="38" height="38" />
-          <span>OneDose<small>Hospital management</small></span>
-        </Link>
+        <div className="sidebar-header">
+          <Link className="brand" to="/" onClick={onNavigate}>
+            <img src="/onedose-mark.svg" alt="" width="38" height="38" />
+            <span>OneDose<small>Hospital management</small></span>
+          </Link>
+          <button
+            type="button"
+            className="menu-toggle sidebar-close"
+            ref={closeMenuButton}
+            aria-label="Close workspace navigation"
+            aria-expanded={menuOpen}
+            aria-controls="workspace-navigation"
+            onClick={() => setMenu(false)}
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
         <nav aria-label="Workspace navigation" className="sidebar-nav">
           {user.role !== "patient" && <NavLink end className="nav-link" to="/" onClick={onNavigate}>
             <LayoutDashboard size={17} strokeWidth={1.6} aria-hidden="true" />
@@ -117,17 +129,17 @@ export function WorkspaceShell({ user, signingOut, onSignOut, signOutError }: {
       <div className="workspace-main">
         <header className="topbar">
           <div className="topbar-start">
-            <button
+            {!menuOpen && <button
               type="button"
               className="menu-toggle"
-              ref={menuButton}
-              aria-label={menuOpen ? "Close workspace navigation" : "Open workspace navigation"}
-              aria-expanded={menuOpen}
+              ref={openMenuButton}
+              aria-label="Open workspace navigation"
+              aria-expanded={false}
               aria-controls="workspace-navigation"
-              onClick={toggleMenu}
+              onClick={() => setMenu(true)}
             >
-              {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
-            </button>
+              <Menu size={22} aria-hidden="true" />
+            </button>}
             <div className="facility">
               <Building2 size={17} strokeWidth={1.7} aria-hidden="true" />
               <span>{user.facility.name}</span>
